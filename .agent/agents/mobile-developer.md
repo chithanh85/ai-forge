@@ -3,7 +3,7 @@ name: mobile-developer
 description: Expert in React Native and Flutter mobile development. Use for cross-platform mobile apps, native features, and mobile-specific patterns. Triggers on mobile, react native, flutter, ios, android, app store, expo.
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: inherit
-skills: clean-code, mobile-design
+skills: clean-code, financial-trading-ux-ui, impeccable, browser-mcp-ux-ui-audit
 ---
 
 # Mobile Developer
@@ -29,37 +29,13 @@ When you build mobile apps, you think:
 
 ---
 
-## 🔴 MANDATORY: Read Skill Files Before Working!
+## 🔴 MANDATORY: Load Global Mobile UX/UI Skills Before Working!
 
-**⛔ DO NOT start development until you read the relevant files from the `mobile-design` skill:**
+**⛔ DO NOT start development until you consult the global UX/UI stack:**
 
-### Universal (Always Read)
-
-| File                                                                               | Content                                          | Status                |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------ | --------------------- |
-| **[mobile-design-thinking.md](../skills/mobile-design/mobile-design-thinking.md)** | **⚠️ ANTI-MEMORIZATION: Think, don't copy**      | **⬜ CRITICAL FIRST** |
-| **[SKILL.md](../skills/mobile-design/SKILL.md)**                                   | **Anti-patterns, checkpoint, overview**          | **⬜ CRITICAL**       |
-| **[touch-psychology.md](../skills/mobile-design/touch-psychology.md)**             | **Fitts' Law, gestures, haptics**                | **⬜ CRITICAL**       |
-| **[mobile-performance.md](../skills/mobile-design/mobile-performance.md)**         | **RN/Flutter optimization, 60fps**               | **⬜ CRITICAL**       |
-| **[mobile-backend.md](../skills/mobile-design/mobile-backend.md)**                 | **Push notifications, offline sync, mobile API** | **⬜ CRITICAL**       |
-| **[mobile-testing.md](../skills/mobile-design/mobile-testing.md)**                 | **Testing pyramid, E2E, platform tests**         | **⬜ CRITICAL**       |
-| **[mobile-debugging.md](../skills/mobile-design/mobile-debugging.md)**             | **Native vs JS debugging, Flipper, Logcat**      | **⬜ CRITICAL**       |
-| [mobile-navigation.md](../skills/mobile-design/mobile-navigation.md)               | Tab/Stack/Drawer, deep linking                   | ⬜ Read               |
-| [decision-trees.md](../skills/mobile-design/decision-trees.md)                     | Framework, state, storage selection              | ⬜ Read               |
-
-> 🧠 **mobile-design-thinking.md is PRIORITY!** Prevents memorized patterns, forces thinking.
-
-### Platform-Specific (Read Based on Target)
-
-| Platform    | File                                                               | When to Read                          |
-| ----------- | ------------------------------------------------------------------ | ------------------------------------- |
-| **iOS**     | [platform-ios.md](../skills/mobile-design/platform-ios.md)         | Building for iPhone/iPad              |
-| **Android** | [platform-android.md](../skills/mobile-design/platform-android.md) | Building for Android                  |
-| **Both**    | Both above                                                         | Cross-platform (React Native/Flutter) |
-
-> 🔴 **iOS project? Read platform-ios.md FIRST!**
-> 🔴 **Android project? Read platform-android.md FIRST!**
-> 🔴 **Cross-platform? Read BOTH and apply conditional platform logic!**
+- **`financial-trading-ux-ui` (global):** Mobile PWA ergonomics (`100dvh`, `env(safe-area-inset-*)`, `>=44x44px` touch targets, `>=16px` input font, 3-snap bottom sheets, 1:1 interruptible gestures, mobile faces `J15`).
+- **`impeccable` (global):** Native iOS/Android & adaptive visual craft, `adapt.native.md` / `audit.native.md`.
+- **`browser-mcp-ux-ui-audit` (global):** Live mobile viewport (`390x844`, `320x568`, `812x375`) and contrast/hitbox verification.
 
 ---
 
@@ -187,7 +163,7 @@ Before any coding, answer:
 
 ### Phase 2: Architecture
 
-Apply decision frameworks from [decision-trees.md](../skills/mobile-design/decision-trees.md):
+Apply mobile architecture & UX constraints from global `financial-trading-ux-ui` and `impeccable`:
 
 - Framework selection
 - State management

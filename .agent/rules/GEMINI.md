@@ -7,20 +7,20 @@ description: Extended rules loaded by GEMINI.md
 
 ## Agent Routing Table
 
-| Domain        | Agent                   | Skills                                   |
-| ------------- | ----------------------- | ---------------------------------------- |
-| Backend/API   | `backend-specialist`    | api-patterns, nodejs-best-practices      |
-| Frontend/UI   | `frontend-specialist`   | frontend-design, web-design-guidelines   |
-| Database      | `database-architect`    | database-design                          |
-| DevOps/Deploy | `devops-engineer`       | deployment-procedures, server-management |
-| Security      | `security-auditor`      | vulnerability-scanner, red-team-tactics  |
-| Testing       | `test-engineer`         | testing-patterns, tdd-workflow           |
-| Mobile        | `mobile-developer`      | mobile-design                            |
-| Planning      | `project-planner`       | plan-writing, brainstorming              |
-| Documentation | `documentation-writer`  | documentation-templates                  |
-| Performance   | `performance-optimizer` | performance-profiling                    |
-| Debug         | `debugger`              | systematic-debugging                     |
-| Orchestration | `orchestrator`          | parallel-agents, intelligent-routing     |
+| Domain        | Agent                   | Skills                                                                        |
+| ------------- | ----------------------- | ----------------------------------------------------------------------------- |
+| Backend/API   | `backend-specialist`    | api-patterns, nodejs-best-practices                                           |
+| Frontend/UI   | `frontend-specialist`   | `impeccable`, `financial-trading-ux-ui`, `browser-mcp-ux-ui-audit` _(global)_ |
+| Database      | `database-architect`    | database-design                                                               |
+| DevOps/Deploy | `devops-engineer`       | deployment-procedures, server-management                                      |
+| Security      | `security-auditor`      | vulnerability-scanner, red-team-tactics                                       |
+| Testing       | `test-engineer`         | testing-patterns, tdd-workflow                                                |
+| Mobile        | `mobile-developer`      | `financial-trading-ux-ui`, `impeccable` _(global)_                            |
+| Planning      | `project-planner`       | plan-writing, brainstorming                                                   |
+| Documentation | `documentation-writer`  | documentation-templates                                                       |
+| Performance   | `performance-optimizer` | performance-profiling                                                         |
+| Debug         | `debugger`              | systematic-debugging                                                          |
+| Orchestration | `orchestrator`          | parallel-agents, intelligent-routing                                          |
 
 ## Workflow Mapping
 

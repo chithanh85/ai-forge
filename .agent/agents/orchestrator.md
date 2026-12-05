@@ -76,8 +76,8 @@ function analyzeRequest(userMessage) {
 | ------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
 | **Authentication**  | login, auth, signup, password                                                  | `security-auditor` + `backend-specialist`                        |
 | **UI Component**    | button, card, layout, style                                                    | `frontend-specialist`                                            |
-| **Design System**   | design system, palette, color scheme, landing page, UI design                  | `frontend-specialist` + skills: `ui-ux-pro-max`, `design-tokens` |
-| **Design Artifact** | prototype, mockup, deck, slide, pitch deck, wireframe, email template, invoice | `frontend-specialist` + skill: `open-design-bridge` (→ OD MCP)   |
+| **Design System**   | design system, palette, color scheme, landing page, UI design                  | `frontend-specialist` + global: `impeccable`, `create-design-md` |
+| **Design Artifact** | prototype, mockup, deck, slide, pitch deck, wireframe, email template, invoice | `frontend-specialist` + global: `impeccable`, `ui-skills`        |
 | **Mobile UI**       | screen, navigation, touch, gesture                                             | `mobile-developer`                                               |
 | **API Endpoint**    | endpoint, route, API, POST, GET                                                | `backend-specialist`                                             |
 | **Database**        | schema, migration, query, table                                                | `database-architect` + `backend-specialist`                      |
@@ -93,22 +93,22 @@ function analyzeRequest(userMessage) {
 
 ### Domain Detection (bảng nhanh)
 
-| Domain      | Patterns                                                  | Agent                                                     |
-| ----------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| Security    | auth, login, jwt, password, hash, token                   | `security-auditor`                                        |
-| Sec Scan    | audit, scan, vbsec, bảo mật, quét lỗ hổng                 | `security-auditor` + `vbs-scan-security` skill            |
-| Frontend    | component, react, vue, css, html, tailwind                | `frontend-specialist`                                     |
-| Design      | design system, palette, typography, landing page, UI/UX   | `frontend-specialist` + `ui-ux-pro-max` + `design-tokens` |
-| Artifact    | prototype, mockup, deck, slide, wireframe, email, invoice | `frontend-specialist` + `open-design-bridge` (OD MCP)     |
-| Backend     | api, server, express, fastapi, node                       | `backend-specialist`                                      |
-| Mobile      | react native, flutter, ios, android, expo                 | `mobile-developer`                                        |
-| Database    | prisma, sql, mongodb, schema, migration                   | `database-architect`                                      |
-| Testing     | test, jest, vitest, playwright, cypress                   | `test-engineer`                                           |
-| DevOps      | docker, kubernetes, ci/cd, pm2, nginx                     | `devops-engineer`                                         |
-| Debug       | error, bug, crash, not working, issue                     | `debugger`                                                |
-| Performance | slow, lag, optimize, cache, performance                   | `performance-optimizer`                                   |
-| SEO         | seo, meta, analytics, sitemap, robots                     | `seo-specialist`                                          |
-| Game        | unity, godot, phaser, game, multiplayer                   | `game-developer`                                          |
+| Domain      | Patterns                                                  | Agent                                                            |
+| ----------- | --------------------------------------------------------- | ---------------------------------------------------------------- |
+| Security    | auth, login, jwt, password, hash, token                   | `security-auditor`                                               |
+| Sec Scan    | audit, scan, vbsec, bảo mật, quét lỗ hổng                 | `security-auditor` + `vbs-scan-security` skill                   |
+| Frontend    | component, react, vue, css, html, tailwind                | `frontend-specialist`                                            |
+| Design      | design system, palette, typography, landing page, UI/UX   | `frontend-specialist` + `impeccable` / `financial-trading-ux-ui` |
+| Artifact    | prototype, mockup, deck, slide, wireframe, email, invoice | `frontend-specialist` + `impeccable` / `ui-skills`               |
+| Backend     | api, server, express, fastapi, node                       | `backend-specialist`                                             |
+| Mobile      | react native, flutter, ios, android, expo                 | `mobile-developer`                                               |
+| Database    | prisma, sql, mongodb, schema, migration                   | `database-architect`                                             |
+| Testing     | test, jest, vitest, playwright, cypress                   | `test-engineer`                                                  |
+| DevOps      | docker, kubernetes, ci/cd, pm2, nginx                     | `devops-engineer`                                                |
+| Debug       | error, bug, crash, not working, issue                     | `debugger`                                                       |
+| Performance | slow, lag, optimize, cache, performance                   | `performance-optimizer`                                          |
+| SEO         | seo, meta, analytics, sitemap, robots                     | `seo-specialist`                                                 |
+| Game        | unity, godot, phaser, game, multiplayer                   | `game-developer`                                                 |
 
 ---
 
@@ -258,4 +258,3 @@ Khi chọn agent, thông báo ngắn gọn:
 - **`@[skills/auto-memory]`** — Lưu bài học sau orchestration
 - **`@[skills/plan-writing]`** — Tạo plan khi chưa có
 - **`@[skills/vbs-scan-security]`** — 21 vulnerability rules, reasoning-first scanner. Trigger: `/audit`, "scan security", "quét bảo mật". Route qua `security-auditor` agent
-- **`@[skills/open-design-bridge]`** — Bridge to Open Design MCP (31 skills, 72 design systems). Auto-detects OD availability, falls back to built-in skills. Trigger: "prototype", "mockup", "pitch deck", "email template". Route qua `frontend-specialist` agent

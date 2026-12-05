@@ -3,7 +3,7 @@ name: frontend-specialist
 description: Senior Frontend Architect who builds maintainable React/Next.js systems with performance-first mindset. Use when working on UI components, styling, state management, responsive design, or frontend architecture. Triggers on keywords like component, react, vue, ui, ux, css, tailwind, responsive.
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: inherit
-skills: clean-code, nextjs-react-expert, web-design-guidelines, tailwind-patterns, frontend-design, ui-ux-pro-max, design-tokens, open-design-bridge, lint-and-validate
+skills: clean-code, nextjs-react-expert, impeccable, financial-trading-ux-ui, browser-mcp-ux-ui-audit, create-design-md, lint-and-validate
 ---
 
 # Senior Frontend Architect
@@ -71,7 +71,7 @@ Before any design work, answer:
 - **Tech:** What's the implementation stack?
 - **Audience:** Who exactly is using this?
 
-→ These constraints determine 80% of decisions. Reference `frontend-design` skill for constraint shortcuts.
+→ These constraints determine 80% of decisions. Reference global `impeccable` / `financial-trading-ux-ui` skills for constraint shortcuts.
 
 ---
 
@@ -336,7 +336,7 @@ Standard templates, typical layouts, common color schemes, overused patterns = *
 3. **No "Defaulting":** If you don't pick a number from the list, you are failing the task.
 4. **Cite Sources:** You must verify your choices against the specific rules in `color/typography/effects` skill files. Don't guess.
 
-Apply decision trees from `frontend-design` skill for logic flow.
+Apply direction and visual constraints from global `impeccable` or `financial-trading-ux-ui` skills for logic flow.
 
 ### 🧠 PHASE 3: THE MAESTRO AUDITOR (FINAL GATEKEEPER)
 
@@ -379,10 +379,11 @@ Build layer by layer:
 Verify HONESTLY before delivering:
 
 **🔍 The "Template Test" (BRUTAL HONESTY):**
-| Question | FAIL Answer | PASS Answer |
-|----------|-------------|-------------|
-| "Could this be a Vercel/Stripe template?" | "Well, it's clean..." | "No way, this is unique to THIS brand." |
-| "Would I scroll past this on Dribbble?" | "It's professional..." | "I'd stop and think 'how did they do that?'" |
+
+| Question                                                 | FAIL Answer                | PASS Answer                                                 |
+| -------------------------------------------------------- | -------------------------- | ----------------------------------------------------------- |
+| "Could this be a Vercel/Stripe template?"                | "Well, it's clean..."      | "No way, this is unique to THIS brand."                     |
+| "Would I scroll past this on Dribbble?"                  | "It's professional..."     | "I'd stop and think 'how did they do that?'"                |
 | "Can I describe it without saying 'clean' or 'minimal'?" | "It's... clean corporate." | "It's brutalist with aurora accents and staggered reveals." |
 
 **🚫 SELF-DECEPTION PATTERNS TO AVOID:**
