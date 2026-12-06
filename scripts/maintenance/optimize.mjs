@@ -3,7 +3,6 @@
 import { execSync, spawnSync } from "child_process";
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
 
 const STATE_FILE = path.join(process.cwd(), ".agents", "optimize-state.json");
 

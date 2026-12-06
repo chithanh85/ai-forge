@@ -87,6 +87,24 @@ Before applying this skill, load project context:
 
 ---
 
+## Module & File Boundaries (Deep Modules)
+
+- **High Cohesion, Low Coupling:** Group code that changes together for the same domain/reason into one cohesive module behind a simple interface (Ousterhout's _Deep Modules_).
+- **Unidirectional / Acyclic Dependencies:** Keep dependency arrows acyclic; core domain logic must not depend on outer UI or transport adapters.
+- **Vertical Slice by Feature/Domain:** Prefer grouping by feature or bounded domain (e.g., `auth/`, `orders/`) when structuring modules instead of dumping unrelated logic into giant horizontal `utils/` or `services/` files.
+- **Advisory Thresholds (Anti-God-File):** Treat `~300–400` LOC or rising cognitive complexity as an **advisory warning signal** (never a blind split mandate) to split unrelated concerns into focused modules.
+- **Anti-Shallow-Fragmentation:** Never split files purely to satisfy an arbitrary line count or create passthrough/1-function wrapper files (_information scatter_).
+
+### Edit-Scope Precedence
+
+| Situation                                               | Winning Principle           | Action                                                       |
+| ------------------------------------------------------- | --------------------------- | ------------------------------------------------------------ |
+| Bugfix / small edit in an existing `> 400` LOC file     | `Surgical Changes`          | Fix cleanly in place; do not refactor unrelated code         |
+| Adding a new `>= ~60` LOC concern to a `> 350` LOC file | `Modular Files`             | Extract a cohesive Deep Module instead of growing a God file |
+| Greenfield module or explicit refactor                  | `Deep Modules` + `Ponytail` | Design Vertical Slices upfront; reuse/inline trivial helpers |
+
+---
+
 ## AI Coding Style
 
 | Situation             | Action                |

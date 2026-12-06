@@ -26,7 +26,6 @@ const {
   PR_NUMBER,
   REPO_OWNER,
   REPO_NAME,
-  LLM_PROVIDER = "google",
   LLM_MODEL = "gemini-2.5-flash",
   REVIEW_MODE = "advisory",
   AI_PR_REVIEW_REQUEST_DELAY_MS = "6500",

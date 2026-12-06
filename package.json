@@ -37,11 +37,11 @@
     "vitest": "^3.2.7"
   },
   "lint-staged": {
-    "*.{js,ts,jsx,tsx}": [
+    "*.{js,mjs,cjs}": [
       "eslint --fix",
       "prettier --write"
     ],
-    "*.{json,md,yml,yaml}": [
+    "*.{ts,tsx,json,md,yml,yaml}": [
       "prettier --write"
     ]
   },
