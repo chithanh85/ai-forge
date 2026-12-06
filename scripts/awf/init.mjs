@@ -162,7 +162,6 @@ export function initializeAwf({ root = DEFAULT_ROOT, projectName }) {
     integrations: {
       gitnexus: false,
       second_brain: false,
-      teleport: false,
       codebase_memory: false,
     },
   };

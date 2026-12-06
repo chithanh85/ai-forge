@@ -26,51 +26,50 @@ node scripts/awf/sync.mjs --root .
 
 ---
 
-## 2. Skills Architecture (49 Skills) & Dynamic Workflows
+## 2. Skills Architecture (40 Skills) & Dynamic Workflows
 
 Deprecated `.agent/workflows/*.md` files are retired. Repeatable workflows and domain guidance live together as 1-level **Agent Skills** under `.agents/skills/<name>/SKILL.md`, with heavy references or Python orchestrators placed in subfolders (`references/`, `scripts/`, `workflows/`).
 
-### 14 Workflow Slash-Command Skills
+### 13 Workflow Slash-Command Skills
 
-| Skill             | Role & Key Integration                                                                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/brainstorm`     | Socratic exploration, options trade-offs, 5-persona review (pairs with `/grill-me`)                                                              |
-| `/ba-pipeline`    | Brainstorm -> Use Cases -> INVEST User Stories + Gherkin ACs -> Split Plan                                                                       |
-| `/awf-plan`       | 5-part AWF contract, `risk-gate.json`, split `docs/plans/active/<slug>/` (pairs with `/plan`)                                                    |
-| `/review-plan`    | Dual independent plan review via `run_workflow` ([parallel_review.py](../../.agents/skills/review-plan/workflows/parallel_review.py))            |
-| `/design`         | Data models, API contracts, ADRs, Mermaid & `generative_ui` interactive diagrams                                                                 |
-| `/code`           | TDD Red-Green-Refactor, worktree isolation, Self-Healing loop, 5-Artifact Gate                                                                   |
-| `/debug`          | 4-phase MRE isolation & regression proof (`/boost` escalation for hard concurrency bugs)                                                         |
-| `/test`           | Manifest test commands + `browser` subagent live UI verification                                                                                 |
-| `/audit`          | Security scan (`vbs-scan-security`) + fan-out via `run_workflow` ([security_fanout.py](../../.agents/skills/audit/workflows/security_fanout.py)) |
-| `/optimize`       | Quantitative Git ratchet optimization (`scripts/maintenance/optimize.mjs`)                                                                       |
-| `/deploy`         | Pre-deploy lint/typecheck/test/security/env parity + real build + post-deploy smoke checks                                                       |
-| `/fix-issues`     | Fetch open `auto-fixable` issues, apply verified local minimal fix + test, open PR                                                               |
-| `/setup-services` | Bootstrap GitHub CI secrets, self-hosted runner, and Cloudflare Second Brain                                                                     |
-| `/setup-teleport` | Set up optional `../teleport/` Telegram AFK reporting bridge                                                                                     |
+| Skill             | Role & Key Integration                                                                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/brainstorm`     | Socratic exploration, options trade-offs, 5-persona review (pairs with `/grill-me`)                                                                                   |
+| `/ba-pipeline`    | Brainstorm -> Use Cases -> INVEST User Stories + Gherkin ACs -> Split Plan                                                                                            |
+| `/awf-plan`       | 5-part AWF contract, `risk-gate.json`, split `docs/plans/active/<slug>/` (pairs with `/plan`)                                                                         |
+| `/review-plan`    | Dual independent plan review via `run_workflow` ([parallel_review.py](../../.agents/skills/review-plan/workflows/parallel_review.py))                                 |
+| `/design`         | Data models, API contracts, ADRs, Mermaid & `generative_ui` interactive diagrams                                                                                      |
+| `/code`           | TDD Red-Green-Refactor, worktree isolation, Self-Healing loop, 5-Artifact Gate                                                                                        |
+| `/debug`          | 4-phase MRE isolation & regression proof (`/boost` escalation for hard concurrency bugs)                                                                              |
+| `/test`           | Manifest test commands + `browser` subagent live UI verification                                                                                                      |
+| `/audit`          | Security scan (`vbs-scan-security` + `security_scan.py`) + fan-out via `run_workflow` ([security_fanout.py](../../.agents/skills/audit/workflows/security_fanout.py)) |
+| `/optimize`       | Quantitative Git ratchet optimization (`scripts/maintenance/optimize.mjs`)                                                                                            |
+| `/deploy`         | Pre-deploy lint/typecheck/test/security/env parity + real build + post-deploy smoke checks                                                                            |
+| `/fix-issues`     | Fetch open `auto-fixable` issues, apply verified local minimal fix + test, open PR                                                                                    |
+| `/setup-services` | Bootstrap GitHub CI secrets, self-hosted runner, and Cloudflare Second Brain                                                                                          |
 
-### 35 Domain & Engineering Skills
+### 27 Domain & Engineering Skills
 
-- **Product & BA:** `ba-zone-user-story-ac-writer`, `use-case-writer`, `plan-writing`, `behavioral-modes`, `documentation-templates`
+- **Product & BA:** `ba-zone-user-story-ac-writer`, `use-case-writer`, `documentation-templates`
 - **Multi-Agent, Memory & Knowledge:** `parallel-agents`, `auto-memory`, `obsidian-knowledge`
 - **Architecture, Backend & Data:** `system-design`, `api-patterns`, `database-design`, `mcp-builder`
-- **Code Craft & Languages:** `clean-code`, `nodejs-best-practices`, `python-patterns`, `rust-pro`, `i18n-localization`, `game-development`
-- **Quality, Debug & Performance:** `tdd-workflow`, `testing-patterns`, `webapp-testing`, `code-review-checklist`, `advanced-debugging-tactics`, `performance-profiling`
-- **Security:** `vbs-scan-security`, `vulnerability-scanner`, `red-team-tactics`
-- **Operations, OS & Growth:** `deployment-procedures`, `server-management`, `powershell-windows`, `bash-linux`, `browser-ops`, `teleport-bridge`, `seo-fundamentals`, `geo-fundamentals`
+- **Code Craft & Languages:** `clean-code`, `nodejs-best-practices`, `python-patterns`, `rust-pro`, `i18n-localization`
+- **Quality, Debug & Performance:** `testing-patterns`, `webapp-testing`, `code-review-checklist`, `performance-profiling`
+- **Security:** `vbs-scan-security`, `red-team-tactics`
+- **Operations, OS & Growth:** `deployment-procedures`, `server-management`, `powershell-windows`, `bash-linux`, `browser-ops`, `seo-geo`
 
 ---
 
-## 3. Custom Subagents Roster (22 Subagents)
+## 3. Custom Subagents Roster (17 Subagents)
 
-| Category                           | Count | Subagents                                                                                                                      | Write Tools Enabled |
-| ---------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
-| **Read-Only Scouts & Reviewers**   | 6     | `explorer-agent`, `project-planner`, `product-manager`, `product-owner`, `architecture-reviewer`, `experience-reviewer`        | No                  |
-| **Coordination & Core Eng**        | 6     | `orchestrator`, `backend-specialist`, `frontend-specialist`, `database-architect`, `mobile-developer`, `game-developer`        | Yes (`sandbox`)     |
-| **QA, Debug & Refactor**           | 4     | `test-engineer`, `qa-automation-engineer`, `debugger`, `code-archaeologist`                                                    | Yes (`sandbox`)     |
-| **Perf, Security, Infra & Growth** | 6     | `performance-optimizer`, `security-auditor`, `penetration-tester`, `devops-engineer`, `documentation-writer`, `seo-specialist` | Yes (`sandbox`)     |
+| Category                           | Count | Subagents                                                                                                | Write Tools Enabled |
+| ---------------------------------- | ----- | -------------------------------------------------------------------------------------------------------- | ------------------- |
+| **Read-Only Scouts & Reviewers**   | 5     | `explorer-agent`, `project-planner`, `product-manager`, `architecture-reviewer`, `experience-reviewer`   | No                  |
+| **Core Engineering**               | 4     | `backend-specialist`, `frontend-specialist`, `database-architect`, `mobile-developer`                    | Yes (`sandbox`)     |
+| **QA, Debug & Refactor**           | 3     | `test-engineer`, `debugger`, `code-archaeologist`                                                        | Yes (`sandbox`)     |
+| **Perf, Security, Infra & Growth** | 5     | `performance-optimizer`, `security-auditor`, `devops-engineer`, `documentation-writer`, `seo-specialist` | Yes (`sandbox`)     |
 
-> Note: `.agents/agents/orchestrator.md` defines the workspace **multi-domain coordinator subagent** (`subagent: true`, `mainAgent: false`, `commandExecutionPolicy: sandbox`). It complements Antigravity's built-in **Orchestrator** model mode by decomposing cross-domain work across the other 21 specialists and running the parent synthesis gate.
+> Note: Cross-domain orchestration runs natively through Google Antigravity's built-in **Orchestrator** mode (`Planner <-> Executor`) paired with `invoke_subagent`, `run_workflow`, `/swarm`, and `/teamwork` across these 17 specialists, without a separate `orchestrator.md` subagent.
 
 ---
 

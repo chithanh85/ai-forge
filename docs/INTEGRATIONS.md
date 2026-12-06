@@ -72,19 +72,13 @@ Purpose: optional cross-session durable memory (`recall`, `remember`, `append`, 
 
 ---
 
-## 7. Teleport AFK Bridge (`integrations.teleport`)
-
-Optional sibling repository (`../teleport/`) configured via `/setup-teleport` and `teleport-bridge` skill for Telegram progress notifications. Store credentials exclusively in gitignored `../teleport/.env` or `credentials/telegram.env` (never commit tokens).
-
----
-
-## 8. Codebase Memory Policy (`integrations.codebase_memory`)
+## 7. Codebase Memory Policy (`integrations.codebase_memory`)
 
 Bootstrap accepts `-EnableCodebaseMemory` / `--enable-codebase-memory` to record `integrations.codebase_memory=true` in `.awf/manifest.json`, but intentionally **refuses** to run unpinned remote install scripts automatically. Inspect and pin any upstream binary yourself before integrating.
 
 ---
 
-## 9. Google Antigravity Platform Surfaces
+## 8. Google Antigravity Platform Surfaces
 
 | Surface                     | Key Capabilities Used by AWF v5.0                                                                                           |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |

@@ -21,7 +21,7 @@ This repository is the AWF v5.0 distribution source for Google Antigravity. Proj
 ## New Project Flow
 
 1. Run `.\setup-enterprise.ps1 -ProjectName <name>` / `./setup-enterprise.sh --project-name <name>` or `node scripts/awf/init.mjs --project-name <name>`.
-2. Optional integrations (`gitnexus`, `second_brain`, `teleport`, `codebase_memory`) remain opt-in and capability-detected.
+2. Optional integrations (`gitnexus`, `second_brain`, `codebase_memory`) remain opt-in and capability-detected.
 3. Run `node scripts/awf/doctor.mjs --root .` to diagnose configuration drift.
 4. Start work with `/plan`, `/grill-me`, `/brainstorm`, `/ba-pipeline`, or `/awf-plan`.
 

@@ -30,7 +30,6 @@ node scripts/awf/init.mjs --project-name "$SAFE_NAME" --root .
 
 for pair in "envs/.env.example:.env" "envs/.env.local.example:.env.local" "envs/.env.test.example:.env.test"; do src="${pair%%:*}"; dst="${pair##*:}"; [[ -f "$src" && ! -f "$dst" ]] && cp "$src" "$dst" || true; done
 [[ -f credentials/credentials.example.toml && ! -f credentials/credentials.toml ]] && cp credentials/credentials.example.toml credentials/credentials.toml || true
-[[ -f credentials/telegram.env.example && ! -f credentials/telegram.env ]] && cp credentials/telegram.env.example credentials/telegram.env || true
 if [[ "$NON_INTERACTIVE" == false ]]; then
   if [[ "$ENABLE_BRAIN" == false ]]; then read -r -p "Enable Second Brain? (y/N) " a; [[ "$a" =~ ^[Yy]$ ]] && ENABLE_BRAIN=true; fi
   if [[ "$ENABLE_GITNEXUS" == false ]]; then read -r -p "Enable GitNexus? (y/N) " a; [[ "$a" =~ ^[Yy]$ ]] && ENABLE_GITNEXUS=true; fi

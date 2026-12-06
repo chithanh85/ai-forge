@@ -8,7 +8,7 @@ Core design boundaries:
 
 - **Single ecosystem focus:** All workspace customizations standardize on `GEMINI.md` and `.agents/` rather than maintaining parallel `.claude/`, `.codex/`, `.mcp.json`, or `AGENTS.md` files.
 - **Model neutrality:** AWF routes work by semantic capability (`inherit`, `pro`, `flash`, `flash_lite`) rather than hard-coding vendor model identifiers inside shared rules, skills, or subagents.
-- **Capability detection & graceful degradation:** Optional integrations (`gitnexus`, `second_brain`, `teleport`, `codebase_memory`, `chrome-devtools-mcp`, `playwright`) enrich workflows when available without breaking core flows when absent.
+- **Capability detection & graceful degradation:** Optional integrations (`gitnexus`, `second_brain`, `codebase_memory`, `chrome-devtools-mcp`, `playwright`) enrich workflows when available without breaking core flows when absent.
 - **Honest verification:** Evidence artifacts, real command execution, and passing automated tests outrank subagent claims or placeholder build stubs.
 - **Non-goals:** AWF is not a model router, never promises unattended delivery without human governance, and never overrides Antigravity's native sandbox, permission grants, or approval policies.
 
@@ -67,7 +67,6 @@ Project configuration lives in `.awf/manifest.json` (`schema_version: 2`) manage
   "integrations": {
     "gitnexus": false,
     "second_brain": false,
-    "teleport": false,
     "codebase_memory": false
   }
 }
@@ -108,9 +107,9 @@ Both `scripts/awf/init.mjs` (`detectPackageManager`) and `scripts/awf/doctor.mjs
 ### Lifecycle Hook Execution Flow (`.agents/hooks.json`)
 
 - **Command path resolution:** Antigravity executes hook commands relative to `.agents/`, so `node ./scripts/hooks/*.mjs` targets `.agents/scripts/hooks/*.mjs`.
-- **`awf-session-context` (`SessionStart`, `enabled: true`):** [session-start.mjs](.agents/scripts/hooks/session-start.mjs) reads camelCase JSON input (`workspacePaths`, `cwd`), loads project name from `.awf/manifest.json` and top lines of `.planning/STATE.md`, and emits `injectSteps[].systemMessage`.
-- **`awf-git-force-guard` (`PreToolUse` on `run_command`, `enabled: false` opt-in):** [pre-tool-safety.mjs](.agents/scripts/hooks/pre-tool-safety.mjs) blocks force pushes (`git push --force`/`-f`) to `main`/`master` (`decision: "deny"`) and optionally blocks `git reset --hard` when `AWF_STRICT_GIT_GUARD=1`.
-- **`awf-stop-checklist` (`Stop`, `enabled: false` opt-in):** [stop-gate.mjs](.agents/scripts/hooks/stop-gate.mjs) immediately returns `allow` when `continuationActive` is true (preventing infinite stop loops) or when `.agents/artifacts/current` is absent; when `.agents/artifacts/current` exists, it enforces non-blocking validation of the 5 artifacts.
+- **`awf-session-context` (`SessionStart`, `enabled: true`):** [session-start.mjs](../.agents/scripts/hooks/session-start.mjs) reads camelCase JSON input (`workspacePaths`, `cwd`), loads project name from `.awf/manifest.json` and top lines of `.planning/STATE.md`, and emits `injectSteps[].systemMessage`.
+- **`awf-git-force-guard` (`PreToolUse` on `run_command`, `enabled: false` opt-in):** [pre-tool-safety.mjs](../.agents/scripts/hooks/pre-tool-safety.mjs) blocks force pushes (`git push --force`/`-f`) to `main`/`master` (`decision: "deny"`) and optionally blocks `git reset --hard` when `AWF_STRICT_GIT_GUARD=1`.
+- **`awf-stop-checklist` (`Stop`, `enabled: false` opt-in):** [stop-gate.mjs](../.agents/scripts/hooks/stop-gate.mjs) immediately returns `allow` when `continuationActive` is true (preventing infinite stop loops) or when `.agents/artifacts/current` is absent; when `.agents/artifacts/current` exists, it enforces non-blocking validation of the 5 artifacts.
 
 ---
 
@@ -120,7 +119,7 @@ Both `scripts/awf/init.mjs` (`detectPackageManager`) and `scripts/awf/doctor.mjs
 
 1. [FEATURE_INTAKE.md](FEATURE_INTAKE.md) scores 7 risk factors into three lanes: **Tiny (`0`)**, **Normal (`1–2`)**, and **High-Risk (`3+`)**.
 2. Non-trivial plans live under `docs/plans/active/<slug>/` with `index.md`, `phase-01-*.md`, and `current-phase.txt`.
-3. `.agents/scripts/plan_hydrate.py` (`list`, `status`, `context`, `set-phase`) loads only the active phase into context, searching `<slug>`, `active/<slug>`, `completed/<slug>`, and `backlog/<slug>` safely inside `docs/plans/`.
+3. `.agents/scripts/plan_hydrate.py` (`list`, `active`, `context`, `set`) loads only the active phase into context, searching `<slug>`, `active/<slug>`, `completed/<slug>`, and `backlog/<slug>` safely inside `docs/plans/`.
 
 ### Dual-Model `Orchestrator` Mode (Single-Conversation Loop)
 
@@ -131,9 +130,9 @@ Google Antigravity's built-in **Orchestrator** mode pairs a deep reasoning **Pla
 
 Single-conversation `Orchestrator` stays active across turns by default and composes naturally with the 4 parallel multi-agent tiers below whenever independent subtasks benefit from concurrent execution.
 
-### 4-Tier Antigravity Orchestration & Coordinator Subagent
+### 4-Tier Antigravity Orchestration
 
-- **Tier 1 — Background Subagents (`invoke_subagent` / `send_message`):** 6 read-only scouts/reviewers use `Workspace: "inherit"`; 16 sandboxed writers (`commandExecutionPolicy: sandbox`) — including `.agents/agents/orchestrator.md` (`subagent: true`, `mainAgent: false`) for cross-domain dependency coordination and synthesis — use `Workspace: "branch"` or `"share"` for parallel edits.
+- **Tier 1 — Background Subagents (`invoke_subagent` / `send_message`):** 5 read-only scouts/reviewers use `Workspace: "inherit"`; 12 sandboxed writers (`commandExecutionPolicy: sandbox`) use `Workspace: "branch"` or `"share"` for parallel edits. Cross-domain orchestration runs natively via Antigravity's `Orchestrator` mode, `invoke_subagent`, `run_workflow`, `/swarm`, and `/teamwork` without a separate `orchestrator.md` subagent.
 - **Tier 2 — Dynamic Workflows (`run_workflow`):** Programmatic Python fan-out/fan-in using Antigravity primitives (`phase`, `agent`, `parallel`, `pipeline`, `call_tool`, JSON-schema validation) in `.agents/skills/review-plan/workflows/parallel_review.py` and `.agents/skills/audit/workflows/security_fanout.py`.
 - **Tier 3 — Deep Reasoning (`/boost`):** Reserved for concurrency bugs, race conditions, and non-trivial algorithms.
 - **Tier 4 — Multi-Agent Swarm (`/swarm`) & Teamwork (`/teamwork`):** Shared message boards with `@verifier` and `workspace: "share"` or multi-milestone pipelines with `Sentinel`/`Auditor` gates.
@@ -141,7 +140,7 @@ Single-conversation `Orchestrator` stays active across turns by default and comp
 ### Worktree Isolation & Quantitative Ratchet
 
 - `.agents/scripts/worktree_runner.py` creates disposable branches/worktrees strictly confined inside `.tmp/worktrees/<run-id>/`, supports `--allow-dirty` and `--cleanup on-success`, and forwards exact wrapped command exit codes.
-- `scripts/maintenance/optimize.mjs` implements an autonomous Git ratchet (`init`, `propose`, `evaluate`, `status`, `finish`) backed by `.agents/optimize-state.json`, reverting failing or unimproved iterations while preserving `.agents/` and `.agent/` state (`git clean -df -e .agents/ -e .agent/`).
+- `scripts/maintenance/optimize.mjs` implements an autonomous Git ratchet (`init`, `evaluate`, `finish`) backed by `.agents/optimize-state.json`, reverting failing or unimproved iterations while preserving `.agents/` and `.agent/` state (`git clean -df -e .agents/ -e .agent/`).
 
 ---
 

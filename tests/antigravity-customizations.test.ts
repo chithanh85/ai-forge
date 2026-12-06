@@ -122,10 +122,10 @@ describe("Antigravity v5.0 customizations", () => {
     }
   });
 
-  test("all 22 .agents/agents/*.md subagents use valid Antigravity tools and existing workspace skills", () => {
+  test("all 17 .agents/agents/*.md subagents use valid Antigravity tools and existing workspace skills", () => {
     const agentsDir = resolve(".agents/agents");
     const files = readdirSync(agentsDir).filter((f) => f.endsWith(".md"));
-    expect(files.length).toBe(22);
+    expect(files.length).toBe(17);
 
     for (const file of files) {
       const parsed = parseFrontmatter(
@@ -158,7 +158,7 @@ describe("Antigravity v5.0 customizations", () => {
     }
   });
 
-  test("all .agents/skills/*/SKILL.md follow Antigravity budget & depth rules with zero legacy workflows", () => {
+  test("all 40 .agents/skills/*/SKILL.md follow Antigravity budget & depth rules with zero legacy workflows", () => {
     expect(existsSync(resolve(".agent/workflows"))).toBe(false);
     expect(existsSync(resolve(".agents/workflows"))).toBe(false);
 
@@ -166,7 +166,7 @@ describe("Antigravity v5.0 customizations", () => {
     const dirs = readdirSync(skillsDir, { withFileTypes: true }).filter((d) =>
       d.isDirectory(),
     );
-    expect(dirs.length).toBe(49);
+    expect(dirs.length).toBe(40);
 
     for (const dir of dirs) {
       const skillPath = join(skillsDir, dir.name, "SKILL.md");

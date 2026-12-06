@@ -9,7 +9,7 @@ Read these first:
 1. [Getting Started](GETTING_STARTED.md) — bootstrap, prerequisites, flags, first verification.
 2. [Architecture](ARCHITECTURE.md) — source-of-truth boundaries, `.agents/` customizations, state, command resolution.
 3. [Operations](OPERATIONS.md) — sync, doctor, verification, artifact, hook, and worktree flows.
-4. [Integrations](INTEGRATIONS.md) — optional capabilities (`gitnexus`, `second-brain`, `teleport`, `mcp_config.json`, MCP Apps) and trust boundaries.
+4. [Integrations](INTEGRATIONS.md) — optional capabilities (`gitnexus`, `second-brain`, `codebase_memory`, `mcp_config.json`, MCP Apps) and trust boundaries.
 5. [Feature Intake](FEATURE_INTAKE.md) — risk classification and workflow routing.
 6. [Test Matrix](TEST_MATRIX.md) — behavior-to-proof map.
 7. [Wiki Index](wiki-index.md) — conventions, debugging, and Antigravity reference notes.

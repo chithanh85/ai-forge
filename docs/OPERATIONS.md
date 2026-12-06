@@ -37,7 +37,7 @@ Updates only the region between `<!-- awf:managed:start -->` and `<!-- awf:manag
 node scripts/awf/configure.mjs --root . --integration gitnexus=true --integration second_brain=true
 ```
 
-Valid keys: `second_brain`, `gitnexus`, `teleport`, `codebase_memory` (`true` or `false`). Changing `gitnexus` automatically reconciles `.agents/mcp_config.json` and calls `sync.mjs`.
+Valid keys: `second_brain`, `gitnexus`, `codebase_memory` (`true` or `false`). Changing `gitnexus` automatically reconciles `.agents/mcp_config.json` and calls `sync.mjs`.
 
 ---
 
@@ -101,10 +101,10 @@ python .agents/scripts/session_manager.py checkpoint show --file .agents/checkpo
 Split plans live under `docs/plans/active/<slug>/` (`index.md`, `phase-XX-*.md`, `current-phase.txt`):
 
 ```bash
-python .agents/scripts/plan_hydrate.py list --plans-dir docs/plans
-python .agents/scripts/plan_hydrate.py status <slug> --plans-dir docs/plans
-python .agents/scripts/plan_hydrate.py context <slug> --plans-dir docs/plans
-python .agents/scripts/plan_hydrate.py set-phase <slug> phase-02-impl.md --plans-dir docs/plans
+python .agents/scripts/plan_hydrate.py --plans-dir docs/plans list
+python .agents/scripts/plan_hydrate.py --plans-dir docs/plans active <slug>
+python .agents/scripts/plan_hydrate.py --plans-dir docs/plans context <slug>
+python .agents/scripts/plan_hydrate.py --plans-dir docs/plans set <slug> phase-02-impl.md
 ```
 
 ---
@@ -133,10 +133,12 @@ python .agents/scripts/worktree_runner.py status --run-id <run-id>
 
 ### Quantitative optimization ratchet (`optimize.mjs`)
 
-Runs autonomous `init -> propose -> evaluate -> commit/revert -> finish` loops persisted in `.agents/optimize-state.json` (cleaning reverted artifacts safely with `git clean -df -e .agents/ -e .agent/`):
+Runs autonomous `init -> evaluate -> commit/revert -> finish` loops persisted in `.agents/optimize-state.json` (cleaning reverted artifacts safely with `git clean -df -e .agents/ -e .agent/`):
 
 ```bash
-node scripts/maintenance/optimize.mjs status
+node scripts/maintenance/optimize.mjs init --target <file> --run-cmd "<cmd>" --metric-pattern "<regex>"
+node scripts/maintenance/optimize.mjs evaluate
+node scripts/maintenance/optimize.mjs finish
 ```
 
 ---
@@ -145,12 +147,12 @@ node scripts/maintenance/optimize.mjs status
 
 | Task                       | Command                                                                                                       |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Wiki strict check          | `npm run wiki:lint` (`--changed` supported)                                                                   |
-| Obsidian link graph        | `python .agents/scripts/obsidian_graph.py --json`                                                             |
+| Wiki strict check          | `npm run wiki:lint` (`-- --changed` supported)                                                                |
+| Obsidian link graph        | `python .agents/scripts/obsidian_graph.py <info\|list\|search> [args]`                                        |
 | Env parity check           | `npm run check:env-parity`                                                                                    |
 | Regenerate debt ledger     | `python scripts/maintenance/debt_scanner.py --output docs/DEBT_LEDGER.md --json-output docs/debt_ledger.json` |
-| Extract reusable skill     | `python scripts/maintenance/skillify.py <slug> --category <domain>`                                           |
-| Accessibility/UX/Mobile QA | `python .agents/scripts/qa/accessibility_checker.py` / `ux_audit.py` / `mobile_audit.py`                      |
+| Extract reusable skill     | `python scripts/maintenance/skillify.py`                                                                      |
+| Accessibility/UX/Mobile QA | `python .agents/scripts/qa/accessibility_checker.py <path>` / `ux_audit.py <path>` / `mobile_audit.py <path>` |
 | Self-hosted GitHub runner  | `bash scripts/deploy/install-github-runner.sh --repo owner/repo --name prod-runner`                           |
 
 ### Pre-push quality baseline

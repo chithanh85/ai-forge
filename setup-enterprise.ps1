@@ -58,10 +58,6 @@ if ((Test-Path "credentials/credentials.example.toml") -and -not (Test-Path "cre
     Copy-Item "credentials/credentials.example.toml" "credentials/credentials.toml"
     Ok "Created credentials/credentials.toml"
 }
-if ((Test-Path "credentials/telegram.env.example") -and -not (Test-Path "credentials/telegram.env")) {
-    Copy-Item "credentials/telegram.env.example" "credentials/telegram.env"
-    Ok "Created credentials/telegram.env"
-}
 
 Step "Optional integrations"
 if ($EnableBrain) {

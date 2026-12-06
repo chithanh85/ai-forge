@@ -66,7 +66,7 @@ Before writing code or claiming completion, consult `.agents/rules/rationalizati
 - Pin executable MCP and integration packages in `.agents/mcp_config.json`; avoid runtime `@latest` in managed configuration.
 - Do not bypass Antigravity's native sandbox, permission grants, or approval policies (`--dangerously-skip-permissions` is never a workflow default).
 - Never bypass CAPTCHAs or anti-bot gates.
-- Apply security review (`/audit` / `vbs-scan-security`) before deploy or high-risk merges.
+- Apply security review (`/audit` via `vbs-scan-security` and `.agents/skills/audit/scripts/security_scan.py`) before deploy or high-risk merges.
 
 ## 8. Database defaults
 
@@ -76,7 +76,7 @@ When a task introduces or changes persistent relational data, default to UUID/UL
 
 AWF core must work when optional integrations are absent. Detect capabilities instead of assuming them:
 
-- `gitnexus` MCP (impact analysis & call graph), `second-brain` MCP (durable memory), `teleport` (AFK Telegram bridge), `chrome-devtools-mcp` / `playwright` MCP, and `google-antigravity` SDK.
+- `gitnexus` MCP (impact analysis & call graph), `second-brain` MCP (durable memory), `chrome-devtools-mcp` / `playwright` MCP, and `google-antigravity` SDK.
 - Never assume a repository index name, sibling-directory layout, provider, or model identifier from template history.
 
 ## 10. Antigravity native orchestration & model ownership

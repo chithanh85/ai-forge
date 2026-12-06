@@ -4,7 +4,7 @@
 
 **AWF Enterprise Template v5.0** (`awf-enterprise-template`, `package.json` `5.0.0`) là bộ khung quy trình kỹ thuật chuẩn hóa, xây dựng thuần bản địa (**Antigravity-Native**) cho toàn bộ hệ sinh thái **Google Antigravity**: `Antigravity App`, `Antigravity CLI (agy)`, `Antigravity IDE & Extensions`, và `Antigravity Python SDK (google-antigravity)`.
 
-Repository cung cấp một canonical policy duy nhất ([.awf/policy/core.md](.awf/policy/core.md)), manifest cục bộ theo dự án ([.awf/manifest.json](.awf/manifest.json)), toàn bộ hệ thống tùy biến `.agents/` (49 Agent Skills, 22 Custom Subagents, 3 Rules có YAML trigger, Lifecycle Hooks, MCP Config, Discovery Manifests), pipeline AI CI/CD trên GitHub Actions, và các cổng kiểm chứng có bằng chứng thực thi.
+Repository cung cấp một canonical policy duy nhất ([.awf/policy/core.md](.awf/policy/core.md)), manifest cục bộ theo dự án ([.awf/manifest.json](.awf/manifest.json)), toàn bộ hệ thống tùy biến `.agents/` (40 Agent Skills, 17 Custom Subagents, 3 Rules có YAML trigger, Lifecycle Hooks, MCP Config, Discovery Manifests), pipeline AI CI/CD trên GitHub Actions, và các cổng kiểm chứng có bằng chứng thực thi.
 
 > **Ranh giới thiết kế trung thực:** AWF **không phải** model router, không hứa hẹn giao phần mềm tự hành không cần con người giám sát, và không bao giờ tắt cơ chế sandbox, permission grants hoặc approval policy của Google Antigravity.
 
@@ -20,8 +20,8 @@ flowchart TD
     Engine -->|xac thuc 12 cong| Doctor["AWF Doctor (0-100)"]
 
     Discovery["Google Antigravity Discovery (.agents/)"] --> Rules["3 Rules (.agents/rules/*.md)"]
-    Discovery --> Skills["49 Agent Skills (.agents/skills/*/SKILL.md)"]
-    Discovery --> Agents["22 Custom Subagents (.agents/agents/*.md)"]
+    Discovery --> Skills["40 Agent Skills (.agents/skills/*/SKILL.md)"]
+    Discovery --> Agents["17 Custom Subagents (.agents/agents/*.md)"]
     Discovery --> Hooks["Lifecycle Hooks (.agents/hooks.json -> .agents/scripts/hooks/*.mjs)"]
     Discovery --> Manifests["Discovery Manifests ({skills,rules,agents,plugins}.json)"]
 
@@ -43,11 +43,11 @@ Chi tiết kiến trúc từng tầng xem tại [docs/ARCHITECTURE.md](docs/ARCH
 1. **Chuẩn hóa 100% Antigravity (`.agents/` + `GEMINI.md`):**
    - Loại bỏ cấu hình đa client cũ (`CLAUDE.md`, `AGENTS.md`, `.codex/`, `.claude/`, `.mcp.json`, Clawpatch, Rune) và thư mục `.agent/workflows/*.md` đã ngừng dùng.
    - Giữ đường dẫn đọc fallback `.agent/` trong [checklist.py](.agents/scripts/checklist.py), [session_manager.py](.agents/scripts/session_manager.py), [run_evals.py](.agents/evals/run_evals.py) và [optimize.mjs](scripts/maintenance/optimize.mjs) để tương thích các dự án nâng cấp từ v4.x.
-2. **49 Agent Skills + Python Dynamic Workflows (`run_workflow`):**
-   - Tất cả quy trình điều phối (`/brainstorm`, `/ba-pipeline`, `/awf-plan`, `/review-plan`, `/design`, `/code`, `/debug`, `/test`, `/audit`, `/optimize`, `/deploy`, `/fix-issues`, `/setup-services`, `/setup-teleport`) được chuẩn hóa thành Agent Skills 1 cấp dưới `.agents/skills/<name>/SKILL.md` (body `<= 24 KB`, `description <= 1024` ký tự).
+2. **40 Agent Skills + Python Dynamic Workflows (`run_workflow`):**
+   - Tất cả quy trình điều phối (`/brainstorm`, `/ba-pipeline`, `/awf-plan`, `/review-plan`, `/design`, `/code`, `/debug`, `/test`, `/audit`, `/optimize`, `/deploy`, `/fix-issues`, `/setup-services`) được chuẩn hóa thành Agent Skills 1 cấp dưới `.agents/skills/<name>/SKILL.md` (body `<= 24 KB`, `description <= 1024` ký tự).
    - Bổ sung script điều phối đa agent bằng Python (`run_workflow`): [parallel_review.py](.agents/skills/review-plan/workflows/parallel_review.py) và [security_fanout.py](.agents/skills/audit/workflows/security_fanout.py).
-3. **22 Custom Subagents chuẩn hóa Toolset Antigravity:**
-   - Gồm 6 agent chỉ đọc/lập kế hoạch (`architecture-reviewer`, `experience-reviewer`, `explorer-agent`, `product-manager`, `product-owner`, `project-planner`) và 16 chuyên gia thực thi sandbox (`commandExecutionPolicy: sandbox`).
+3. **17 Custom Subagents chuẩn hóa Toolset Antigravity:**
+   - Gồm 5 agent chỉ đọc/lập kế hoạch (`architecture-reviewer`, `experience-reviewer`, `explorer-agent`, `product-manager`, `project-planner`) và 12 chuyên gia thực thi sandbox (`commandExecutionPolicy: sandbox`).
    - Toàn bộ subagent chỉ sử dụng 7 tool chuẩn Antigravity: `read_file`, `edit_file`, `write_file`, `run_command`, `manage_task`, `search_web`, `send_message`.
 4. **Rules, Lifecycle Hooks, MCP Config & Discovery Manifests:**
    - `GEMINI.md` luôn sạch BOM và YAML frontmatter; 3 rule modular dưới `.agents/rules/` dùng đúng schema `trigger` (`always_on` cho [rationalization-prevention.md](.agents/rules/rationalization-prevention.md) & [awf-routing-and-gates.md](.agents/rules/awf-routing-and-gates.md); `model_decision` cho [antigravity-capabilities.md](.agents/rules/antigravity-capabilities.md)).
@@ -58,7 +58,7 @@ Chi tiết kiến trúc từng tầng xem tại [docs/ARCHITECTURE.md](docs/ARCH
    - [ai-pr-review.yml](.github/workflows/ai-pr-review.yml) chạy trên `pull_request_target` nhưng checkout base SHA, chặn PR từ fork và kiểm tra actor whitelist.
 6. **Áp dụng Google Antigravity Native `Orchestrator` Mode:**
    - Hỗ trợ trực tiếp chế độ **Orchestrator** hai model (`Planner ↔ Executor` trong một conversation qua `exit_plan_mode` / `enter_plan_mode`, chu kỳ `[plan review]` và danh sách `Re-plan if:`) được ghi vào [.awf/policy/core.md](.awf/policy/core.md), [GEMINI.md](GEMINI.md), [.agents/rules/antigravity-capabilities.md](.agents/rules/antigravity-capabilities.md), `/awf-plan` và `/code`.
-   - Tách biệt rõ **Native `Orchestrator` Mode** (chọn tại `Settings > Models > Orchestrator Settings` trong App hoặc `/model` / `agy --model "Orchestrator (...)"` trong CLI) khỏi custom subagent điều phối đa domain [.agents/agents/orchestrator.md](.agents/agents/orchestrator.md) (`subagent: true`, `mainAgent: false`).
+   - Điều phối đa tác vụ được xử lý trực tiếp bởi **Native `Orchestrator` Mode** (chọn tại `Settings > Models > Orchestrator Settings` trong App hoặc `/model` / `agy --model "Orchestrator (...)"` trong CLI) kết hợp cùng `invoke_subagent`, `run_workflow`, `/swarm` và `/teamwork` mà không cần custom subagent `orchestrator.md` riêng.
 
 ---
 
@@ -71,8 +71,8 @@ Chi tiết kiến trúc từng tầng xem tại [docs/ARCHITECTURE.md](docs/ARCH
 │   ├── manifest.json                   Cấu hình AWF schema v2 (platform, toolchain, integrations)
 │   └── policy/core.md                  Canonical operating policy (v5.0 Antigravity-Native)
 ├── .agents/
-│   ├── agents/                         22 Custom Subagents (.md + YAML frontmatter)
-│   ├── skills/                         49 Agent Skills (<name>/SKILL.md, references/, scripts/, workflows/)
+│   ├── agents/                         17 Custom Subagents (.md + YAML frontmatter)
+│   ├── skills/                         40 Agent Skills (<name>/SKILL.md, references/, scripts/, workflows/)
 │   ├── rules/                          3 Modular Rules (always_on / model_decision)
 │   ├── hooks.json                      Lifecycle hooks (SessionStart enabled; PreToolUse & Stop opt-in)
 │   ├── mcp_config.json                 Cấu hình MCP dự án (pinned version; mặc định rỗng)
@@ -87,7 +87,7 @@ Chi tiết kiến trúc từng tầng xem tại [docs/ARCHITECTURE.md](docs/ARCH
 ├── .github/workflows/                  pr-check.yml, ai-pr-review.yml, auto-fix-issues.yml, post-merge-followup.yml
 ├── .husky/                             pre-commit, commit-msg, pre-push
 ├── .planning/                          PROJECT.md, STATE.md, REQUIREMENTS.md, ROADMAP.md, MILESTONES.md
-├── credentials/                        credentials.example.toml, telegram.env.example
+├── credentials/                        credentials.example.toml, ssh-config.example
 ├── envs/                               .env.example, .env.local.example, .env.test.example
 ├── docs/                               ARCHITECTURE, GETTING_STARTED, OPERATIONS, INTEGRATIONS,
 │                                       FEATURE_INTAKE, TEST_MATRIX, DEBT_LEDGER, wiki/, templates/, adr/
@@ -150,7 +150,7 @@ Chi tiết từng bước cấu hình sau bootstrap xem tại [docs/GETTING_STAR
 | `node scripts/awf/init.mjs --project-name <name> --root .`                           | Phát hiện package manager, hydrate `package.json` / `.planning/*`, sinh `.awf/manifest.json` & `GEMINI.md` |
 | `node scripts/awf/sync.mjs --root .`                                                 | Đồng bộ vùng `awf:managed` trong `GEMINI.md` từ `.awf/manifest.json` (giữ note ngoài markers)              |
 | `node scripts/awf/doctor.mjs --root .`                                               | Chạy 12 cổng kiểm tra cấu hình, trả điểm `0–100` (exit 1 nếu có `FAIL`)                                    |
-| `node scripts/awf/configure.mjs --root . --integration K=V`                          | Bật/tắt `second_brain`, `gitnexus`, `teleport`, `codebase_memory` và đồng bộ `mcp_config.json`             |
+| `node scripts/awf/configure.mjs --root . --integration K=V`                          | Bật/tắt `second_brain`, `gitnexus`, `codebase_memory` và đồng bộ `mcp_config.json`                         |
 | `node scripts/awf/exec.mjs <install\|lint\|typecheck\|test\|build\|format> --root .` | Chạy lệnh chất lượng phân giải từ `.awf/manifest.json`                                                     |
 
 ### npm scripts trong source repository
@@ -170,9 +170,9 @@ node scripts/awf/doctor.mjs --root .
 
 ---
 
-## Danh mục 49 Agent Skills & 22 Custom Subagents
+## Danh mục 40 Agent Skills & 17 Custom Subagents
 
-### 14 Workflow Skills phối hợp cùng Native Antigravity
+### 13 Workflow Skills phối hợp cùng Native Antigravity
 
 | Nhóm công việc     | AWF Skill (`.agents/skills/`)                                      | Tính năng Native Antigravity tương ứng                                               |
 | ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
@@ -182,20 +182,20 @@ node scripts/awf/doctor.mjs --root .
 | Lập trình          | `/code` (TDD + Self-Healing + `enter_plan_mode` + 5-Artifact Gate) | `Orchestrator`, `invoke_subagent` (`Workspace: branch/share`), `/swarm`, `/teamwork` |
 | Debug & Tối ưu     | `/debug` (4 pha MRE), `/optimize` (`optimize.mjs` Git ratchet)     | `/boost` (deep reasoning), `/btw`, `/compact`                                        |
 | Kiểm thử & Bảo mật | `/test`, `/audit` (`security_fanout.py`), `/vbs-scan-security`     | `/browser` (`browser` subagent), `.agents/hooks.json`                                |
-| Vận hành & CI      | `/deploy`, `/fix-issues`, `/setup-services`, `/setup-teleport`     | `/automation` (`sidecar.json`), `/schedule`, `/plugin`, `/learn`                     |
+| Vận hành & CI      | `/deploy`, `/fix-issues`, `/setup-services`                        | `/automation` (`sidecar.json`), `/schedule`, `/plugin`, `/learn`                     |
 
-### 35 Domain & Engineering Skills bổ trợ
+### 27 Domain & Engineering Skills bổ trợ
 
-- **BA, Product & Quy trình:** `ba-zone-user-story-ac-writer`, `use-case-writer`, `plan-writing`, `behavioral-modes`, `parallel-agents`, `auto-memory`, `obsidian-knowledge`, `documentation-templates`
-- **Architecture, API, DB & Ngôn ngữ:** `system-design`, `api-patterns`, `database-design`, `clean-code`, `nodejs-best-practices`, `python-patterns`, `rust-pro`, `mcp-builder`, `i18n-localization`, `game-development`
-- **Testing, Debug & Performance:** `tdd-workflow`, `testing-patterns`, `webapp-testing`, `advanced-debugging-tactics`, `performance-profiling`, `code-review-checklist`
-- **Security & Red Team:** `vbs-scan-security`, `vulnerability-scanner`, `red-team-tactics`
-- **Infra, OS, Browser & SEO:** `deployment-procedures`, `server-management`, `powershell-windows`, `bash-linux`, `browser-ops`, `teleport-bridge`, `seo-fundamentals`, `geo-fundamentals`
+- **BA, Product & Quy trình:** `ba-zone-user-story-ac-writer`, `use-case-writer`, `parallel-agents`, `auto-memory`, `obsidian-knowledge`, `documentation-templates`
+- **Architecture, API, DB & Ngôn ngữ:** `system-design`, `api-patterns`, `database-design`, `clean-code`, `nodejs-best-practices`, `python-patterns`, `rust-pro`, `mcp-builder`, `i18n-localization`
+- **Testing, Debug & Performance:** `testing-patterns`, `webapp-testing`, `performance-profiling`, `code-review-checklist`
+- **Security & Red Team:** `vbs-scan-security`, `red-team-tactics`
+- **Infra, OS, Browser & SEO/GEO:** `deployment-procedures`, `server-management`, `powershell-windows`, `bash-linux`, `browser-ops`, `seo-geo`
 
-### 22 Custom Subagents (`.agents/agents/`)
+### 17 Custom Subagents (`.agents/agents/`)
 
-- **6 Read-Only Scouts & Reviewers** (`read_file`, `run_command`, `manage_task`, `search_web`, `send_message`): `explorer-agent`, `project-planner`, `product-manager`, `product-owner`, `architecture-reviewer`, `experience-reviewer`.
-- **16 Sandboxed Specialist Writers** (+ `edit_file`, `write_file`, `commandExecutionPolicy: sandbox`): `orchestrator`, `backend-specialist`, `frontend-specialist`, `database-architect`, `mobile-developer`, `game-developer`, `test-engineer`, `qa-automation-engineer`, `debugger`, `code-archaeologist`, `performance-optimizer`, `security-auditor`, `penetration-tester`, `devops-engineer`, `documentation-writer`, `seo-specialist`.
+- **5 Read-Only Scouts & Reviewers** (`read_file`, `run_command`, `manage_task`, `search_web`, `send_message`): `explorer-agent`, `project-planner`, `product-manager`, `architecture-reviewer`, `experience-reviewer`.
+- **12 Sandboxed Specialist Writers** (+ `edit_file`, `write_file`, `commandExecutionPolicy: sandbox`): `backend-specialist`, `frontend-specialist`, `database-architect`, `mobile-developer`, `test-engineer`, `debugger`, `code-archaeologist`, `performance-optimizer`, `security-auditor`, `devops-engineer`, `documentation-writer`, `seo-specialist`.
 
 ---
 
@@ -223,10 +223,10 @@ Bắt đầu từ [docs/README.md](docs/README.md):
 - [Architecture Specification](docs/ARCHITECTURE.md) — Kiến trúc chi tiết 6 tầng, lược đồ Mermaid, hợp đồng schema & CI/CD
 - [Getting Started](docs/GETTING_STARTED.md) — Hướng dẫn cài đặt mới, flags, tùy biến sau bootstrap
 - [Operations Manual](docs/OPERATIONS.md) — Sổ tay vận hành CLI, Doctor, Checklist, Plan Hydration, Hooks, Worktree, Ratchet
-- [Integrations](docs/INTEGRATIONS.md) — MCP, MCP Apps, GitNexus, Second Brain, Browser, Automations, Teleport, `agy` CI
+- [Integrations](docs/INTEGRATIONS.md) — MCP, MCP Apps, GitNexus, Second Brain, Browser, Automations, `agy` CI
 - [Feature Intake](docs/FEATURE_INTAKE.md) — Phân loại rủi ro Tiny / Normal / High-Risk
 - [Test Matrix](docs/TEST_MATRIX.md) — Bảng truy vết hành vi → file test chứng minh
-- [Antigravity Guide](docs/wiki/antigravity.md) — Sổ tay chuyên sâu 4 surfaces, 49 skills, 22 subagents & hooks
+- [Antigravity Guide](docs/wiki/antigravity.md) — Sổ tay chuyên sâu 4 surfaces, 40 skills, 17 subagents & hooks
 - [Knowledge Index](docs/wiki-index.md) — Mục lục wiki & các trang quy ước
 - [Security Policy](SECURITY.md) — Trust boundaries, CI fork guard, secrets & chính sách báo lỗ hổng
 

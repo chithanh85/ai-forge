@@ -1,6 +1,5 @@
 # Credentials — NEVER COMMIT
 credentials/credentials.toml
-credentials/telegram.env
 credentials/*.pem
 credentials/*.key
 

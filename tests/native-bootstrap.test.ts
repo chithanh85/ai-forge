@@ -57,6 +57,7 @@ describe("AWF native bootstrap", () => {
     expect(manifest.platform.target).toBe("antigravity");
     expect(manifest.platform.customization_root).toBe(".agents");
     expect(manifest.toolchain.package_manager).toBe("npm");
+    expect(manifest.integrations).not.toHaveProperty("teleport");
 
     expect(
       readFileSync(join(root, ".planning", "PROJECT.md"), "utf8"),

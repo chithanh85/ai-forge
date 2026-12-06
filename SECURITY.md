@@ -5,7 +5,7 @@ AWF is a development workflow template that executes local scripts, manages Git 
 ## 1. Secure runtime defaults
 
 - Shared AWF rules, skills, and subagents never disable Google Antigravity's native sandbox, permission grants, or approval policies (`--dangerously-skip-permissions` or bypass flags are forbidden and flagged as `FAIL unsafe-bypass` by `doctor.mjs`).
-- Non-interactive setup (`setup-enterprise.ps1 -NonInteractive` / `setup-enterprise.sh --non-interactive`) keeps optional integrations (`gitnexus`, `second_brain`, `teleport`, `codebase_memory`) disabled unless explicitly passed.
+- Non-interactive setup (`setup-enterprise.ps1 -NonInteractive` / `setup-enterprise.sh --non-interactive`) keeps optional integrations (`gitnexus`, `second_brain`, `codebase_memory`) disabled unless explicitly passed.
 - Executable MCP servers in `.agents/mcp_config.json` must pin exact package versions (`gitnexus@1.6.10`) and use Stdio or Streamable HTTP (`url` / `serverUrl`) — `doctor.mjs` rejects `@latest` and legacy `sseUrl`/`httpUrl`.
 - Bootstrap deliberately refuses to execute unpinned remote install scripts for `codebase_memory`.
 - Placeholder builds (`echo 'Configure your build here'`) are reported honestly as `WARN` and never treated as production build proof.
@@ -13,8 +13,8 @@ AWF is a development workflow template that executes local scripts, manages Git 
 
 ## 2. Secrets & redaction
 
-- Never commit API keys, model-provider tokens, private keys, database passwords, Telegram tokens, or live `.env` files.
-- Real secrets belong in ignored local files: `.env`, `.env.local`, `.env.test`, `credentials/credentials.toml`, `credentials/telegram.env`, or `../teleport/.env`.
+- Never commit API keys, model-provider tokens, private keys, database passwords, or live `.env` files.
+- Real secrets belong in ignored local files: `.env`, `.env.local`, `.env.test`, or `credentials/credentials.toml`.
 - `checklist.py` scans all five artifacts under `.agents/artifacts/<run-id>/` for secret-like keys and bearer/token patterns before passing the Artifact Gate. Use `[REDACTED]` when referencing sensitive fields in logs or evidence.
 
 ## 3. CI/CD & Auto-Fix trust boundaries
@@ -32,7 +32,7 @@ AI output and external pull requests are **untrusted input**:
 
 ## 4. Optional external integrations
 
-Before enabling an external integration (`gitnexus`, `second_brain`, `teleport`, `codebase_memory`, or third-party MCP servers):
+Before enabling an external integration (`gitnexus`, `second_brain`, `codebase_memory`, or third-party MCP servers):
 
 1. Inspect the exact executable, repository, or HTTP endpoint.
 2. Pin versions and prefer least-privileged, read-only credentials where possible.

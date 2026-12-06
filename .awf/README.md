@@ -4,7 +4,7 @@ This directory stores the project-local AWF v5.0 contract for Google Antigravity
 
 ## Files
 
-- `manifest.json` — schema v2 project identity, `platform` metadata (`antigravity` + `.agents`), detected toolchain commands, and optional integration flags (`gitnexus`, `second_brain`, `teleport`, `codebase_memory`).
+- `manifest.json` — schema v2 project identity, `platform` metadata (`antigravity` + `.agents`), detected toolchain commands, and optional integration flags (`gitnexus`, `second_brain`, `codebase_memory`).
 - `policy/core.md` — canonical Antigravity operating policy.
 
 ## Ownership
