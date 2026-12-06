@@ -68,7 +68,7 @@ if ($EnableBrain) {
     Warn "Second Brain enabled; configure credentials/credentials.toml after deployment."
 }
 if ($EnableGitNexus) {
-    npx -y gitnexus@1.6.10 analyze --skip-embeddings
+    npx -y gitnexus@1.6.10 analyze --index-only
     if ($LASTEXITCODE -ne 0) { throw "GitNexus analysis failed." }
     Ok "GitNexus 1.6.10 configured"
 } else {

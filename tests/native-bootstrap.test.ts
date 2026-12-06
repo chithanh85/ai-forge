@@ -83,12 +83,16 @@ describe("AWF native bootstrap", () => {
     expect(ps).toContain(
       "& $PythonExe @PythonPrefixArgs .agents/scripts/checklist.py . --core",
     );
+    expect(ps).toContain("npx -y gitnexus@1.6.10 analyze --index-only");
+    expect(ps).not.toContain("--skip-embeddings");
     expect(sh).toContain(
       'SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"',
     );
     expect(sh).toContain('cd "$SCRIPT_DIR"');
     expect(sh).toContain("command -v python3");
     expect(sh).toContain('"$PYTHON_BIN" .agents/scripts/checklist.py . --core');
+    expect(sh).toContain("npx -y gitnexus@1.6.10 analyze --index-only");
+    expect(sh).not.toContain("--skip-embeddings");
   });
 
   it("preserves an existing repo package manager and is idempotent", () => {

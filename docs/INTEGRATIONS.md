@@ -27,7 +27,7 @@ Antigravity merges workspace servers from `.agents/mcp_config.json` with persona
 
 Purpose: symbol-level call graphs, execution flows, and blast-radius analysis (`context`, `impact`, `detect_changes`, `query`).
 
-- **Enable / disable:** Running `setup-enterprise` with `-EnableGitNexus` / `--enable-gitnexus` executes `npx -y gitnexus@1.6.10 analyze --skip-embeddings` and enables the integration cleanly without running multi-client `gitnexus setup`. Or run:
+- **Enable / disable:** Running `setup-enterprise` with `-EnableGitNexus` / `--enable-gitnexus` executes `npx -y gitnexus@1.6.10 analyze --index-only` and enables the integration cleanly without running multi-client `gitnexus setup`. Or run:
   ```bash
   node scripts/awf/configure.mjs --root . --integration gitnexus=true
   ```

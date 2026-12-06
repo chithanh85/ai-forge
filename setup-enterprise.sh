@@ -37,7 +37,7 @@ if [[ "$NON_INTERACTIVE" == false ]]; then
   if [[ "$ENABLE_CODEBASE_MEMORY" == false ]]; then read -r -p "Enable Codebase-Memory? (y/N) " a; [[ "$a" =~ ^[Yy]$ ]] && ENABLE_CODEBASE_MEMORY=true; fi
 fi
 if [[ "$ENABLE_GITNEXUS" == true ]]; then
-  npx -y gitnexus@1.6.10 analyze --skip-embeddings
+  npx -y gitnexus@1.6.10 analyze --index-only
 fi
 if [[ "$ENABLE_CODEBASE_MEMORY" == true ]]; then
   echo "WARN: Codebase-Memory requested. AWF will not execute an unpinned remote installer; configure it explicitly after reviewing its release."

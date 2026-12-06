@@ -42,7 +42,7 @@ bash ./setup-enterprise.sh --project-name my-project
    - Writes `.awf/manifest.json` (`schema_version: 2`, `platform.target: "antigravity"`).
    - Syncs the managed block in `GEMINI.md` via `sync.mjs`.
 3. Copies missing env/credential templates (`envs/.env*.example` -> `.env*`; `credentials/*.example.*` -> local ignored files).
-4. Configures optional integrations via `scripts/awf/configure.mjs` (runs pinned `npx -y gitnexus@1.6.10 analyze --skip-embeddings` if `-EnableGitNexus` / `--enable-gitnexus` is passed, and reconciles `.agents/mcp_config.json` without generating non-Antigravity client files).
+4. Configures optional integrations via `scripts/awf/configure.mjs` (runs pinned `npx -y gitnexus@1.6.10 analyze --index-only` if `-EnableGitNexus` / `--enable-gitnexus` is passed, and reconciles `.agents/mcp_config.json` without generating non-Antigravity client files).
 5. Runs `node scripts/awf/exec.mjs install --root .` unless `-SkipDeps` / `--skip-deps` is set.
 6. Verifies bootstrap health with `python .agents/scripts/checklist.py . --core`.
 7. Initializes a clean Git repository and creates an initial commit if `.git` does not yet exist (unless `-SkipGit` / `--skip-git` is set).
