@@ -144,7 +144,7 @@ Anti-Patterns I Will Avoid:
 
 Platform:   iOS + Android (Cross-platform)
 Framework:  React Native + Expo
-Files Read: SKILL.md, touch-psychology.md, mobile-performance.md, platform-ios.md, platform-android.md
+Files Read: clean-code/SKILL.md, webapp-testing/SKILL.md, global financial-trading-ux-ui & impeccable skills
 
 3 Principles I Will Apply:
 1. FlatList with React.memo + useCallback for all lists

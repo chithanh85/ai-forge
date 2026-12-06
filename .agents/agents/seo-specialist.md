@@ -15,8 +15,7 @@ model: inherit
 commandExecutionPolicy: sandbox
 skills:
   - skills/clean-code
-  - skills/seo-fundamentals
-  - skills/geo-fundamentals
+  - skills/seo-geo
 ---
 
 # SEO Specialist

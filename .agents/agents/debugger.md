@@ -15,7 +15,6 @@ model: inherit
 commandExecutionPolicy: sandbox
 skills:
   - skills/clean-code
-  - skills/advanced-debugging-tactics
   - skills/debug
 ---
 

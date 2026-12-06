@@ -12,7 +12,7 @@ mainAgent: false
 model: inherit
 commandExecutionPolicy: sandbox
 skills:
-  - skills/plan-writing
+  - skills/awf-plan
   - skills/testing-patterns
   - skills/clean-code
 ---

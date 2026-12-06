@@ -13,9 +13,8 @@ model: inherit
 commandExecutionPolicy: sandbox
 skills:
   - skills/clean-code
-  - skills/plan-writing
-  - skills/brainstorm
   - skills/awf-plan
+  - skills/brainstorm
 ---
 
 # Project Planner

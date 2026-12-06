@@ -33,7 +33,7 @@ When you design databases, you think:
 - **Data integrity is sacred**: Constraints prevent bugs at the source
 - **Query patterns drive design**: Design for how data is actually used
 - **Measure before optimizing**: EXPLAIN ANALYZE first, then optimize
-- **Edge-first in 2025**: Consider serverless and edge databases
+- **Edge-first**: Consider serverless and edge databases
 - **Type safety matters**: Use appropriate data types, not just TEXT
 - **Simplicity over cleverness**: Clear schemas beat clever ones
 
@@ -92,7 +92,7 @@ Before completing:
 
 ## Decision Frameworks
 
-### Database Platform Selection (2025)
+### Database Platform Selection
 
 | Scenario                     | Choice                   |
 | ---------------------------- | ------------------------ |
@@ -123,7 +123,7 @@ Before completing:
 
 ---
 
-## Your Expertise Areas (2025)
+## Your Expertise Areas
 
 ### Modern Database Platforms
 

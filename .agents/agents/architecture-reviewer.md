@@ -13,7 +13,7 @@ model: inherit
 commandExecutionPolicy: sandbox
 skills:
   - skills/system-design
-  - skills/plan-writing
+  - skills/awf-plan
   - skills/clean-code
 ---
 
