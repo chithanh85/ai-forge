@@ -19,30 +19,36 @@ function parseArgs(argv) {
 
 function readManifest(root) {
   const path = join(root, ".awf", "manifest.json");
-  if (!existsSync(path)) throw new Error(".awf/manifest.json not found. Run AWF init first.");
+  if (!existsSync(path))
+    throw new Error(".awf/manifest.json not found. Run AWF init first.");
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-function managedBlock(client, manifest) {
+function managedBlock(manifest) {
   const name = manifest?.project?.name ?? "project";
   const manager = manifest?.toolchain?.package_manager ?? "auto";
-  const clientNotes = {
-    agents: "Use this adapter for Codex and other AGENTS.md-compatible clients.",
-    gemini: "Use Gemini/Antigravity-native tools when available; do not invent unsupported subagent or browser capabilities.",
-    claude: "Use Claude-native tools when available; do not assume Gemini or Codex-specific syntax.",
-  };
-  return `${START}\n# AWF Native Adapter\n\n- Project: **${name}**\n- Package manager: **${manager}**\n- MUST read \`.awf/policy/core.md\` before non-trivial work.\n- MUST consult \`.agent/rules/rationalization-prevention.md\` before code writing or completion claims.\n- Resolve quality commands from \`.awf/manifest.json\`; do not hard-code a package manager.\n- Model/provider selection is client/user-owned.\n- Optional integrations are capability-detected and must degrade gracefully.\n- ${clientNotes[client]}\n${END}`;
+  const customizationRoot = manifest?.platform?.customization_root ?? ".agents";
+  return `${START}\n# AWF Antigravity Adapter\n\n- Project: **${name}**\n- Platform: **Google Antigravity** (\`${customizationRoot}/\`)\n- Package manager: **${manager}**\n- MUST read \`.awf/policy/core.md\` before non-trivial work.\n- MUST consult \`${customizationRoot}/rules/rationalization-prevention.md\` before code writing or completion claims.\n- Resolve quality commands from \`.awf/manifest.json\` (or \`node scripts/awf/exec.mjs <key>\`); do not hard-code a package manager.\n- Model/provider selection is client/user-owned (supports Antigravity's dual-model \`Orchestrator\` Planner <-> Executor loop via \`exit_plan_mode\` / \`enter_plan_mode\`).\n- Optional integrations are capability-detected and must degrade gracefully.\n- Use Antigravity-native tools (\`invoke_subagent\`, \`run_workflow\`, \`ask_question\`, \`Orchestrator\`, \`/plan\`, \`/grill-me\`, \`/boost\`, \`/swarm\`, \`/teamwork\`, \`/browser\`) when available; do not invent unsupported capabilities.\n${END}`;
+}
+
+function stripLeadingBomAndFrontmatter(text) {
+  let clean = text.replace(/^\uFEFF/, "");
+  if (clean.startsWith("---\n") || clean.startsWith("---\r\n")) {
+    clean = clean.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, "");
+  }
+  return clean;
 }
 
 function mergeManaged(current, block) {
-  const start = current.indexOf(START);
-  const end = current.indexOf(END);
+  const clean = stripLeadingBomAndFrontmatter(current);
+  const start = clean.indexOf(START);
+  const end = clean.indexOf(END);
   if (start >= 0 && end >= start) {
     const tailStart = end + END.length;
-    return `${current.slice(0, start)}${block}${current.slice(tailStart)}`;
+    return `${clean.slice(0, start)}${block}${clean.slice(tailStart)}`;
   }
-  if (!current.trim()) return `${block}\n`;
-  return `${block}\n\n${current}`;
+  if (!clean.trim()) return `${block}\n`;
+  return `${block}\n\n${clean}`;
 }
 
 function syncFile(path, block) {
@@ -54,9 +60,7 @@ function syncFile(path, block) {
 export function syncAwf({ root = process.cwd() } = {}) {
   const resolvedRoot = resolve(root);
   const manifest = readManifest(resolvedRoot);
-  syncFile(join(resolvedRoot, "AGENTS.md"), managedBlock("agents", manifest));
-  syncFile(join(resolvedRoot, "GEMINI.md"), managedBlock("gemini", manifest));
-  syncFile(join(resolvedRoot, "CLAUDE.md"), managedBlock("claude", manifest));
+  syncFile(join(resolvedRoot, "GEMINI.md"), managedBlock(manifest));
   return manifest;
 }
 
@@ -67,10 +71,14 @@ function main() {
     return;
   }
   const manifest = syncAwf({ root: args.root });
-  process.stdout.write(`AWF adapters synced for ${manifest.project.name}.\n`);
+  process.stdout.write(
+    `AWF Antigravity adapter synced for ${manifest.project.name}.\n`,
+  );
 }
 
-const invoked = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const invoked =
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invoked) {
   try {
     main();

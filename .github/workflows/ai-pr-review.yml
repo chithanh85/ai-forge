@@ -44,7 +44,7 @@ jobs:
           REPO_NAME: ${{ github.event.repository.name }}
           REVIEW_MODE: advisory
           LLM_PROVIDER: google
-          LLM_MODEL: gemini-2.5-flash
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'gemini-flash' }}
           AI_PR_REVIEW_REQUEST_DELAY_MS: "6500"
           AI_PR_REVIEW_MAX_FILES: "5"
           AI_PR_REVIEW_MAX_LLM_ATTEMPTS: "2"

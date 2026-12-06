@@ -70,8 +70,6 @@ if ($EnableBrain) {
 if ($EnableGitNexus) {
     npx -y gitnexus@1.6.10 analyze --skip-embeddings
     if ($LASTEXITCODE -ne 0) { throw "GitNexus analysis failed." }
-    npx -y gitnexus@1.6.10 setup
-    if ($LASTEXITCODE -ne 0) { throw "GitNexus setup failed." }
     Ok "GitNexus 1.6.10 configured"
 } else {
     Warn "GitNexus not enabled; use -EnableGitNexus to opt in."
@@ -93,7 +91,7 @@ if (-not $SkipDeps) {
 } else { Warn "Dependency installation skipped." }
 
 Step "Validation"
-& $PythonExe @PythonPrefixArgs .agent/scripts/checklist.py . --core
+& $PythonExe @PythonPrefixArgs .agents/scripts/checklist.py . --core
 if ($LASTEXITCODE -ne 0) { throw "Core verification failed." }
 Ok "Core verification passed"
 

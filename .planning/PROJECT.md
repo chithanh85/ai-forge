@@ -18,4 +18,4 @@ _One-paragraph description of what this project does._
 ## Team
 
 - **Owner:** _Your name_
-- **AI Agents:** Antigravity, Codex, Claude (configured)
+- **AI Platform:** Google Antigravity (`GEMINI.md` + `.agents/`)

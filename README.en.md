@@ -1,73 +1,116 @@
-# AWF Enterprise Template v4.1
+# AWF Enterprise Template v5.0 (Antigravity-Native)
 
 > 🇻🇳 [Đọc README tiếng Việt](README.md)
 
-AWF is a **client-neutral AI development workflow template**. It gives a repository one canonical operating policy, project-local configuration, workflow contracts, verification gates, and thin adapters for AI coding clients such as Codex-, Gemini/Antigravity-, and Claude-compatible environments.
+**AWF Enterprise Template v5.0** (`awf-enterprise-template`, `package.json` `5.0.0`) is a disciplined software engineering workflow template built natively (**Antigravity-Native**) for the entire **Google Antigravity** ecosystem: `Antigravity App`, `Antigravity CLI (agy)`, `Antigravity IDE & Extensions`, and `Antigravity Python SDK (google-antigravity)`.
 
-AWF is **not** a model router, a promise of unattended software delivery, or a replacement for the native safety model of the client you use.
+The repository provides a single canonical operating policy ([.awf/policy/core.md](.awf/policy/core.md)), project-local manifest configuration ([.awf/manifest.json](.awf/manifest.json)), a complete `.agents/` customization suite (49 Agent Skills, 22 Custom Subagents, 3 trigger-validated Rules, Lifecycle Hooks, MCP Config, and Discovery Manifests), GitHub Actions AI CI/CD pipelines, and evidence-backed verification gates.
 
-## Why v4.1 exists
+> **Honest design boundary:** AWF is **not** a model router, does not promise unattended software delivery without human oversight, and never disables Antigravity's native sandbox, permission grants, or approval policies.
 
-Earlier versions accumulated machine-specific assumptions: package-manager commands embedded in rules, provider/model names in workflows, client-specific syntax in shared policy, and template-maintainer runtime state copied into new projects.
+---
 
-v4.1 changes the distribution model:
+## Architecture overview
 
-```text
-                         AWF CORE
-                policy / contracts / state
-                          |
-                    .awf/manifest.json
-                          |
-                     init / sync
-                          |
-        ---------------------------------------
-        |                  |                  |
-     AGENTS.md          GEMINI.md          CLAUDE.md
-   compatible clients   Gemini-family      Claude-family
-        |                  |                  |
-        ---------------- capabilities --------
-                          |
-                  project toolchain
-               npm / pnpm / yarn / bun
+```mermaid
+flowchart TD
+    Core[".awf/policy/core.md + .awf/manifest.json (schema v2)"] --> Engine["scripts/awf/{init,sync,configure,doctor,exec}.mjs"]
+    Engine -->|sync managed region| Gemini["GEMINI.md (Plain Markdown <= 24 KB)"]
+    Engine -->|reconcile opt-in MCP| McpCfg[".agents/mcp_config.json"]
+    Engine -->|validate 12 checks| Doctor["AWF Doctor (0-100)"]
+
+    Discovery["Google Antigravity Discovery (.agents/)"] --> Rules["3 Rules (.agents/rules/*.md)"]
+    Discovery --> Skills["49 Agent Skills (.agents/skills/*/SKILL.md)"]
+    Discovery --> Agents["22 Custom Subagents (.agents/agents/*.md)"]
+    Discovery --> Hooks["Lifecycle Hooks (.agents/hooks.json -> .agents/scripts/hooks/*.mjs)"]
+    Discovery --> Manifests["Discovery Manifests ({skills,rules,agents,plugins}.json)"]
+
+    Skills --> Workflows["Dynamic Workflows (run_workflow Python)"]
+    OrchMode["Native Antigravity Orchestrator (Planner <-> Executor)"] --> Isolation["Worktree Isolation (Workspace branch/share & worktree_runner.py)"]
+    Agents --> Isolation
+
+    Isolation --> Gates["Verification & Gates (.agents/scripts/{checklist,verify_all,wiki_lint}.py)"]
+    Gates --> Artifacts[".agents/artifacts/<run-id>/ (5 JSON Schemas)"]
+    Gates --> CI[".github/workflows/{pr-check,ai-pr-review,auto-fix-issues,post-merge-followup}.yml"]
 ```
 
-The repository is organized around six principles:
+For full architectural contracts across all six layers, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-1. **One canonical policy** — `.awf/policy/core.md` is client-neutral.
-2. **Project-local configuration** — `.awf/manifest.json` records identity, logical commands, clients, and integration state.
-3. **Native adapters, not duplicated policy** — `AGENTS.md`, `GEMINI.md`, and `CLAUDE.md` contain AWF-managed regions while preserving project-owned text outside them.
-4. **Toolchain detection** — the target repository keeps its detected package manager instead of inheriting one from the template author.
-5. **Provider neutrality** — AWF defines roles/capabilities; the active client/router/user chooses concrete models.
-6. **Evidence before completion** — tests, artifacts, review decisions, and Git state are checked before a task is called done.
+---
+
+## What changed in v5.0
+
+1. **Canonical `.agents/` + `GEMINI.md` Layout:**
+   - Removes legacy multi-client files (`CLAUDE.md`, `AGENTS.md`, `.codex/`, `.claude/`, `.mcp.json`, Clawpatch, Rune) and deprecated `.agent/workflows/*.md`.
+   - Preserves `.agent/` read fallbacks in [checklist.py](.agents/scripts/checklist.py), [session_manager.py](.agents/scripts/session_manager.py), [run_evals.py](.agents/evals/run_evals.py), and [optimize.mjs](scripts/maintenance/optimize.mjs) for smooth migration of older repositories.
+2. **49 Agent Skills + Python Dynamic Workflows (`run_workflow`):**
+   - Repeatable orchestration processes (`/brainstorm`, `/ba-pipeline`, `/awf-plan`, `/review-plan`, `/design`, `/code`, `/debug`, `/test`, `/audit`, `/optimize`, `/deploy`, `/fix-issues`, `/setup-services`, `/setup-teleport`) live as 1-level Agent Skills under `.agents/skills/<name>/SKILL.md` (`<= 24 KB` body, `<= 1024` char description).
+   - Multi-agent fan-out/fan-in workflows run through Python `run_workflow` scripts: [parallel_review.py](.agents/skills/review-plan/workflows/parallel_review.py) and [security_fanout.py](.agents/skills/audit/workflows/security_fanout.py).
+3. **22 Antigravity-Compliant Custom Subagents:**
+   - Split cleanly between **6 read-only planners/reviewers** and **16 sandboxed specialist writers** (`commandExecutionPolicy: sandbox`).
+   - Every subagent declares only verified Antigravity tool identifiers (`read_file`, `edit_file`, `write_file`, `run_command`, `manage_task`, `search_web`, `send_message`).
+4. **Rules, Lifecycle Hooks, MCP Config & Discovery Manifests:**
+   - Root `GEMINI.md` carries no BOM and no YAML frontmatter; modular rules under `.agents/rules/` enforce YAML `trigger` metadata (`always_on` in [rationalization-prevention.md](.agents/rules/rationalization-prevention.md) and [awf-routing-and-gates.md](.agents/rules/awf-routing-and-gates.md); `model_decision` in [antigravity-capabilities.md](.agents/rules/antigravity-capabilities.md)).
+   - `.agents/hooks.json` enables `awf-session-context` (`SessionStart` state loader) alongside opt-in `awf-git-force-guard` (`PreToolUse`) and `awf-stop-checklist` (`Stop`), resolving command paths relative to `.agents/`.
+   - `.agents/mcp_config.json` defaults to empty (`{"mcpServers": {}}`) and is reconciled by [configure.mjs](scripts/awf/configure.mjs) when `integrations.gitnexus` is toggled (`gitnexus@1.6.10`; `@latest` and legacy `sseUrl`/`httpUrl` are rejected by Doctor).
+5. **Headless `agy` CI Auto-Fix & Fork Security:**
+   - [auto-fix-issue.mjs](scripts/ci/auto-fix-issue.mjs) executes `agy -p --output-format json --print-timeout 5m --sandbox` after path-traversal checks and XML delimiter escaping.
+   - [ai-pr-review.yml](.github/workflows/ai-pr-review.yml) runs on `pull_request_target` using base SHA checkout, fork blocks, and actor whitelist enforcement.
+6. **Google Antigravity Native `Orchestrator` Mode:**
+   - Integrates Antigravity's dual-model **Orchestrator** (`Planner ↔ Executor` loop inside one conversation via `exit_plan_mode` / `enter_plan_mode`, `[plan review]` cadence, and explicit `Re-plan if:` triggers) into [.awf/policy/core.md](.awf/policy/core.md), [GEMINI.md](GEMINI.md), [.agents/rules/antigravity-capabilities.md](.agents/rules/antigravity-capabilities.md), `/awf-plan`, and `/code`.
+   - Clearly separates **Native `Orchestrator` Mode** (configured in App `Settings > Models > Orchestrator Settings` or CLI `/model` & `agy --model "Orchestrator (...)"`) from the custom multi-domain coordinator subagent [.agents/agents/orchestrator.md](.agents/agents/orchestrator.md) (`subagent: true`, `mainAgent: false`).
+
+---
 
 ## Repository layout
 
 ```text
-.awf/
-  manifest.json             Canonical project-local AWF configuration
-  policy/core.md            Canonical client-neutral operating policy
-.agent/
-  agents/                   Specialist role definitions
-  workflows/                Workflow contracts (/plan, /code, /debug, ...)
-  skills/                   Reusable domain skills
-  schemas/artifacts/        Artifact schemas
-  scripts/                  Checklist, session, worktree and wiki tooling
-  artifacts/                Runtime evidence for the current project
-.planning/                  Project identity and current project state
-docs/                       Current docs plus historical records
-scripts/awf/                Repo-local init/sync/doctor/config/exec engine
-AGENTS.md                    AGENTS-compatible adapter
-GEMINI.md                    Gemini/Antigravity adapter
-CLAUDE.md                    Claude-compatible adapter
+.
+├── .awf/
+│   ├── README.md                       Overview of .awf/ ownership and boundaries
+│   ├── manifest.json                   Project-local AWF v5.0 schema v2 manifest
+│   └── policy/core.md                  Canonical operating policy (Antigravity-Native)
+├── .agents/
+│   ├── agents/                         22 Custom Subagents (.md + YAML frontmatter)
+│   ├── skills/                         49 Agent Skills (<name>/SKILL.md, references/, scripts/, workflows/)
+│   ├── rules/                          3 Modular Rules (always_on / model_decision)
+│   ├── hooks.json                      Lifecycle hooks (SessionStart enabled; PreToolUse & Stop opt-in)
+│   ├── mcp_config.json                 Project MCP config (pinned versions; empty by default)
+│   ├── skills.json / rules.json / agents.json / plugins.json
+│   ├── schemas/artifacts/              5 JSON Schemas for the artifact gate
+│   ├── scripts/                        checklist.py, verify_all.py, wiki_lint.py, plan_hydrate.py,
+│   │                                   session_manager.py, worktree_runner.py, obsidian_graph.py,
+│   │                                   hooks/*.mjs (3 scripts), qa/*.py (3 scripts)
+│   ├── evals/                          dataset.json, graders.py, run_evals.py (AI Eval Suite)
+│   ├── artifacts/                      Task evidence runs (gitignored except README.md)
+│   └── examples/daily-pr-triage.sidecar.json  Scheduled Automation template (--reuse-conversation)
+├── .github/workflows/                  pr-check.yml, ai-pr-review.yml, auto-fix-issues.yml, post-merge-followup.yml
+├── .husky/                             pre-commit, commit-msg, pre-push
+├── .planning/                          PROJECT.md, STATE.md, REQUIREMENTS.md, ROADMAP.md, MILESTONES.md
+├── credentials/                        credentials.example.toml, telegram.env.example
+├── envs/                               .env.example, .env.local.example, .env.test.example
+├── docs/                               ARCHITECTURE, GETTING_STARTED, OPERATIONS, INTEGRATIONS,
+│                                       FEATURE_INTAKE, TEST_MATRIX, DEBT_LEDGER, wiki/, templates/, adr/
+├── scripts/
+│   ├── awf/                            init.mjs, sync.mjs, configure.mjs, doctor.mjs, exec.mjs
+│   ├── ci/                             ai-pr-review.mjs, auto-fix-issue.mjs, helpers/review-parser.mjs
+│   ├── deploy/                         install-github-runner.sh
+│   └── maintenance/                    debt_scanner.py, env_parity_check.py, optimize.mjs, skillify.py
+├── second-brain/README.md              Second Brain MCP + local_brain.py fallback boundary
+├── tests/                              13 Vitest suites (78 test cases)
+├── Dockerfile & docker-compose.yml     Production container & local PostgreSQL 16 template
+├── GEMINI.md                           Root Antigravity rule (managed block synced via sync.mjs)
+├── SECURITY.md                         Security policy & trust boundaries
+├── package.json                        Scripts & devDependencies (ESLint 9, TS 5.4, Vitest 3)
+├── setup-enterprise.ps1                Windows PowerShell bootstrapper
+└── setup-enterprise.sh                 Linux / macOS / WSL bootstrapper
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for source-of-truth boundaries and lifecycle details.
+---
 
 ## Quick start
 
-v4.1 is a **repository-local framework**, not a globally published `awf` CLI.
-
-Prerequisites: Node.js 18+, Python 3.10+, Git, and the package manager required by the target repository.
+Prerequisites: **Node.js 18+**, **Python 3.10+**, **Git**, and your target repository's package manager (`npm`, `pnpm`, `yarn`, or `bun`).
 
 ### Windows PowerShell
 
@@ -85,146 +128,106 @@ cd my-project
 bash ./setup-enterprise.sh --project-name my-project
 ```
 
-Both launchers anchor execution to their own project directory, hydrate AWF state, install dependencies unless skipped, run core verification, and initialize Git when requested.
+Common flags: `-SkipGit` / `--skip-git`, `-SkipDeps` / `--skip-deps`, `-EnableBrain` / `--enable-brain`, `-EnableGitNexus` / `--enable-gitnexus`, `-EnableCodebaseMemory` / `--enable-codebase-memory`, `-NonInteractive` / `--non-interactive`.
 
-For flags and an existing-repository adoption path, read [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
-
-## What initialization changes
-
-`node scripts/awf/init.mjs --project-name <name>` performs bounded project hydration:
-
-- sanitizes and records project identity;
-- detects `pnpm-lock.yaml`, `yarn.lock`, `bun.lock*`, or `package-lock.json`;
-- writes logical install/test/lint/typecheck/build/format commands into `.awf/manifest.json`;
-- resets template session state into a fresh project state;
-- hydrates template-owned identity placeholders;
-- synchronizes AWF-managed regions in the three client adapters;
-- preserves content outside managed adapter regions.
-
-Running init/sync repeatedly is designed to be idempotent for AWF-owned regions.
-
-## Core commands
+Direct repo-local bootstrap without the launcher:
 
 ```bash
 node scripts/awf/init.mjs --project-name my-project --root .
-node scripts/awf/sync.mjs --root .
-node scripts/awf/doctor.mjs --root .
-node scripts/awf/configure.mjs --root . --integration gitnexus=true
-node scripts/awf/exec.mjs test --root .
-```
-
-Agents should prefer logical commands stored in `.awf/manifest.json` instead of hard-coding `npm`, `pnpm`, `yarn`, or `bun`.
-
-## Workflow model
-
-AWF workflows are contracts, not guarantees that every client can execute every step in the same way.
-
-```text
-request
-  -> intake + risk lane
-  -> plan when required
-  -> design when risk requires it
-  -> implementation
-  -> verification
-  -> review / adversarial validation
-  -> audit for high-risk/deploy work
-```
-
-Risk lanes are defined in [docs/FEATURE_INTAKE.md](docs/FEATURE_INTAKE.md):
-
-- **Tiny** — bounded, low-blast-radius work; compact planning is acceptable.
-- **Normal** — explicit plan and normal verification.
-- **High-Risk** — plan + design + explicit risk approval + stronger verification/audit.
-
-The active client may parallelize independent subtasks if it supports safe parallel agents. Sequential execution remains correct.
-
-## Evidence and artifact gate
-
-For non-trivial plan/code/debug runs, AWF expects `.agent/artifacts/<run-id>/` to contain:
-
-```text
-context-snippets.json
-risk-gate.json
-verification.json
-review-decision.json
-adversarial-validation.json
-```
-
-The normal checklist fails closed when required evidence is missing or blocking. Bootstrap uses explicit `--core` mode because a brand-new project has no task artifact yet.
-
-```bash
-python .agent/scripts/checklist.py . --core   # framework/bootstrap verification
-python .agent/scripts/checklist.py .          # normal project/task verification
-```
-
-## Client adapters and model ownership
-
-AWF does not choose a vendor model for you. Managed adapters tell clients to read the core policy, resolve project commands from the manifest, use optional capabilities only when available, and keep provider/model selection client- or user-owned.
-
-Concrete model names, reasoning levels, account configuration, sandbox policy, and approval policy belong to the active client/router/user configuration.
-
-## Optional integrations
-
-Core must remain usable when optional integrations are absent.
-
-| Integration     | v4.1 posture                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------- |
-| GitNexus        | Pinned transport definition is included; setup/indexing is opt-in and capability use is optional. |
-| Second Brain    | Optional remote memory; local auto-memory fallback may be used when present.                      |
-| Codebase Memory | Capability can be recorded, but AWF will not execute an unpinned remote installer.                |
-| Rune            | Separate opt-in setup utility pinned by version.                                                  |
-| Open Design     | Optional external capability; no broken/unpinned npm installer is run by core.                    |
-| Clawpatch       | Optional local review workflow/state; not required for AWF core.                                  |
-| Teleport        | Optional reporting bridge; project-specific setup only.                                           |
-
-See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for trust boundaries.
-
-## Verification in this source repository
-
-```bash
-npm ci
-npm run lint
-npm run typecheck
-npm test
-npm run wiki:lint
-npm audit --audit-level=high
 node scripts/awf/doctor.mjs --root .
 ```
 
-The current `build` script is deliberately a placeholder because this repository is a framework/template rather than an application. AWF Doctor reports that as **NOT_CONFIGURED/WARN**; a placeholder build is never evidence of a production build.
+See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) for post-bootstrap customization steps.
 
-## Security defaults
+---
 
-- Shared workflows do not disable client sandbox/approval/trust protections.
-- Real `.env` and credential files are ignored and must not be committed.
-- Executable integration packages should be pinned.
-- Non-interactive setup does not silently enable optional integrations.
-- High-risk work follows the stronger review/approval path.
-- External AI output is untrusted until verified against repository evidence.
+## Core command reference
 
-Read [SECURITY.md](SECURITY.md) before exposing automation to production credentials or remote execution.
+### AWF CLI Engine (`scripts/awf/*.mjs`)
 
-## Documentation
+| Command                                                                              | Purpose                                                                                                  |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `node scripts/awf/init.mjs --project-name <name> --root .`                           | Detect package manager, hydrate `package.json` / `.planning/*`, write `.awf/manifest.json` & `GEMINI.md` |
+| `node scripts/awf/sync.mjs --root .`                                                 | Regenerate the `awf:managed` block inside `GEMINI.md` while preserving project notes                     |
+| `node scripts/awf/doctor.mjs --root .`                                               | Run 12 configuration & health checks, scoring `0–100` (exits 1 on any `FAIL`)                            |
+| `node scripts/awf/configure.mjs --root . --integration K=V`                          | Toggle `second_brain`, `gitnexus`, `teleport`, `codebase_memory` and sync `.agents/mcp_config.json`      |
+| `node scripts/awf/exec.mjs <install\|lint\|typecheck\|test\|build\|format> --root .` | Execute logical quality commands resolved from `.awf/manifest.json`                                      |
 
-Start with [docs/README.md](docs/README.md):
+### Source repository verification commands
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Getting started](docs/GETTING_STARTED.md)
-- [Operations](docs/OPERATIONS.md)
-- [Integrations](docs/INTEGRATIONS.md)
-- [Feature intake](docs/FEATURE_INTAKE.md)
-- [Test matrix](docs/TEST_MATRIX.md)
-- [Knowledge index](docs/wiki-index.md)
+```bash
+npm ci                    # Install devDependencies
+npm run format:check      # Check Prettier formatting
+npm run lint              # Run ESLint 9
+npm run typecheck         # Run strict TypeScript check (tsc --noEmit)
+npm test                  # Run all 13 Vitest suites (78 tests)
+npm run wiki:lint         # Validate all links in docs/wiki-index.md & docs/wiki/
+npm run check:env-parity  # Verify key parity across envs/*.example
+node scripts/awf/doctor.mjs --root .
+```
 
-`docs/plans/completed/` and dated wiki lessons are **historical evidence**, not the current AWF contract.
+> **Note on `build`:** Because this repository is a framework/template rather than a shipped application, `build` is intentionally a placeholder (`echo 'Configure your build here'`). Doctor flags it as **WARN**; never report a placeholder build as production build proof.
 
-## What v4.1 intentionally does not claim
+---
 
-- It does not guarantee unattended end-to-end delivery.
-- It does not guarantee multi-agent parallelism on clients that do not support it.
-- It does not route or select models for the user.
-- It does not turn optional MCPs into hard dependencies.
-- It does not treat a placeholder build command as successful application build evidence.
-- It does not make arbitrary existing-repository adoption conflict-free; review the resulting diff.
+## 49 Agent Skills & 22 Custom Subagents
 
-Those boundaries are deliberate: AWF should improve agent discipline without pretending to own capabilities that belong to the active client or target project.
+### 14 Workflow Skills paired with Native Antigravity
+
+| Workflow Area      | AWF Skill (`.agents/skills/`)                                      | Native Antigravity Feature                                                           |
+| ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Ideation & BA      | `/brainstorm`, `/ba-pipeline`                                      | `/grill-me`, `ask_question`                                                          |
+| Planning           | `/awf-plan` (split phases + 5-part contract)                       | **Orchestrator** (Planner ↔ Executor), `/plan`, `/grill-me`                          |
+| Review & Design    | `/review-plan` (`parallel_review.py`), `/design`                   | `run_workflow`, `generative_ui`                                                      |
+| Implementation     | `/code` (TDD + Self-Healing + `enter_plan_mode` + 5-Artifact Gate) | `Orchestrator`, `invoke_subagent` (`Workspace: branch/share`), `/swarm`, `/teamwork` |
+| Debug & Optimize   | `/debug` (4-phase MRE), `/optimize` (`optimize.mjs` Git ratchet)   | `/boost` (deep reasoning), `/btw`, `/compact`                                        |
+| Testing & Security | `/test`, `/audit` (`security_fanout.py`), `/vbs-scan-security`     | `/browser` (`browser` subagent), `.agents/hooks.json`                                |
+| Ops & CI           | `/deploy`, `/fix-issues`, `/setup-services`, `/setup-teleport`     | `/automation` (`sidecar.json`), `/schedule`, `/plugin`, `/learn`                     |
+
+### 35 Domain & Engineering Skills
+
+- **Product, BA & Process:** `ba-zone-user-story-ac-writer`, `use-case-writer`, `plan-writing`, `behavioral-modes`, `parallel-agents`, `auto-memory`, `obsidian-knowledge`, `documentation-templates`
+- **Architecture, APIs, Data & Languages:** `system-design`, `api-patterns`, `database-design`, `clean-code`, `nodejs-best-practices`, `python-patterns`, `rust-pro`, `mcp-builder`, `i18n-localization`, `game-development`
+- **Testing, Debugging & Performance:** `tdd-workflow`, `testing-patterns`, `webapp-testing`, `advanced-debugging-tactics`, `performance-profiling`, `code-review-checklist`
+- **Security & Red Team:** `vbs-scan-security`, `vulnerability-scanner`, `red-team-tactics`
+- **Infra, OS, Browser & SEO:** `deployment-procedures`, `server-management`, `powershell-windows`, `bash-linux`, `browser-ops`, `teleport-bridge`, `seo-fundamentals`, `geo-fundamentals`
+
+### 22 Custom Subagents (`.agents/agents/`)
+
+- **6 Read-Only Scouts & Reviewers** (`read_file`, `run_command`, `manage_task`, `search_web`, `send_message`): `explorer-agent`, `project-planner`, `product-manager`, `product-owner`, `architecture-reviewer`, `experience-reviewer`.
+- **16 Sandboxed Specialist Writers** (+ `edit_file`, `write_file`, `commandExecutionPolicy: sandbox`): `orchestrator`, `backend-specialist`, `frontend-specialist`, `database-architect`, `mobile-developer`, `game-developer`, `test-engineer`, `qa-automation-engineer`, `debugger`, `code-archaeologist`, `performance-optimizer`, `security-auditor`, `penetration-tester`, `devops-engineer`, `documentation-writer`, `seo-specialist`.
+
+---
+
+## Quality gates & 5-Artifact contract
+
+Non-trivial `/awf-plan`, `/code`, and `/debug` runs maintain five schema-validated JSON files under `.agents/artifacts/<run-id>/`:
+
+```text
+context-snippets.json       risk-gate.json            verification.json
+review-decision.json        adversarial-validation.json
+```
+
+```bash
+python .agents/scripts/checklist.py . --core   # Bootstrap/core checks (5 gates: Lint, TypeCheck, Tests, Env Parity, Wiki Lint)
+python .agents/scripts/checklist.py .          # Standard task check (6 gates including Artifact Gate)
+python .agents/scripts/verify_all.py           # Full checklist + AI Agent Eval Suite (3 cases)
+```
+
+---
+
+## Documentation index
+
+Start at [docs/README.md](docs/README.md):
+
+- [Architecture Specification](docs/ARCHITECTURE.md) — 6-layer architecture, Mermaid diagrams, schemas & CI/CD loops
+- [Getting Started](docs/GETTING_STARTED.md) — Bootstrap steps, flags, post-init customization
+- [Operations Manual](docs/OPERATIONS.md) — Day-to-day commands, Doctor, Checklist, Plan Hydration, Hooks, Worktrees, Ratchet
+- [Integrations](docs/INTEGRATIONS.md) — MCP, MCP Apps, GitNexus, Second Brain, Browser, Automations, Teleport, `agy` CI
+- [Feature Intake](docs/FEATURE_INTAKE.md) — Tiny / Normal / High-Risk classification
+- [Test Matrix](docs/TEST_MATRIX.md) — Behavior-to-test traceability
+- [Antigravity Guide](docs/wiki/antigravity.md) — Deep dive across 4 surfaces, 49 skills, 22 subagents & hooks
+- [Knowledge Index](docs/wiki-index.md) — Wiki & engineering convention index
+- [Security Policy](SECURITY.md) — Trust boundaries, fork guard, secrets & disclosure policy
+
+> `docs/plans/completed/` and dated entries under `docs/wiki/lessons/` are **historical evidence**, not the active v5.0 specification.

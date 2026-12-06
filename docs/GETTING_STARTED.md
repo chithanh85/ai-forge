@@ -1,30 +1,27 @@
-# Getting Started with AWF v4.1
+# Getting Started with AWF v5.0
+
+This guide walks through creating a new repository from `awf-enterprise-template` or adopting AWF v5.0 inside an existing codebase for **Google Antigravity**.
 
 ## Prerequisites
 
-Install Node.js 18+, Python 3.10+, Git, and the package manager used by your target repository.
+- **Node.js 18+** (`package.json` uses ESM scripts and Vitest 3 / ESLint 9 / TypeScript 5.4)
+- **Python 3.10+** (required for `checklist.py`, `verify_all.py`, `plan_hydrate.py`, `session_manager.py`, `wiki_lint.py`, and maintenance scripts)
+- **Git**
+- **Package manager** matching your target repository (`npm`, `pnpm`, `yarn`, or `bun`)
+- **Google Antigravity** (`Antigravity App`, `agy` CLI, IDE extension, or `google-antigravity` Python SDK)
 
-Windows setup accepts either `python.exe` or the standard `py -3` launcher. Bash setup detects `python3` first, then `python`.
+Launcher Python resolution: `setup-enterprise.ps1` checks `python`, then `py -3`; `setup-enterprise.sh` checks `python3`, then `python`.
 
-## Start from the template
+---
 
-### Windows
+## Option A — Bootstrap a new project
+
+### Windows PowerShell
 
 ```powershell
 git clone https://github.com/chithanh85/ai-forge.git my-project
 cd my-project
 .\setup-enterprise.ps1 -ProjectName my-project
-```
-
-Useful flags:
-
-```text
--SkipGit
--SkipDeps
--EnableBrain
--EnableGitNexus
--EnableCodebaseMemory
--NonInteractive
 ```
 
 ### Linux / macOS / WSL
@@ -35,119 +32,68 @@ cd my-project
 bash ./setup-enterprise.sh --project-name my-project
 ```
 
-Useful flags:
+### What the launcher executes
 
-```text
---skip-git
---skip-deps
---enable-brain
---enable-gitnexus
---enable-codebase-memory
---non-interactive
-```
+1. Anchors working directory to the script directory (`$PSScriptRoot` / `$SCRIPT_DIR`).
+2. Runs `node scripts/awf/init.mjs --project-name <name> --root .`:
+   - Detects the package manager (`pnpm`, `yarn`, `bun`, `npm`, or `package.json#packageManager`).
+   - Hydrates `package.json#name` and `.planning/PROJECT.md`.
+   - Resets `.planning/STATE.md` cleanly so template history never leaks into your project.
+   - Writes `.awf/manifest.json` (`schema_version: 2`, `platform.target: "antigravity"`).
+   - Syncs the managed block in `GEMINI.md` via `sync.mjs`.
+3. Copies missing env/credential templates (`envs/.env*.example` -> `.env*`; `credentials/*.example.*` -> local ignored files).
+4. Configures optional integrations via `scripts/awf/configure.mjs` (runs pinned `npx -y gitnexus@1.6.10 analyze --skip-embeddings` if `-EnableGitNexus` / `--enable-gitnexus` is passed, and reconciles `.agents/mcp_config.json` without generating non-Antigravity client files).
+5. Runs `node scripts/awf/exec.mjs install --root .` unless `-SkipDeps` / `--skip-deps` is set.
+6. Verifies bootstrap health with `python .agents/scripts/checklist.py . --core`.
+7. Initializes a clean Git repository and creates an initial commit if `.git` does not yet exist (unless `-SkipGit` / `--skip-git` is set).
 
-Both launchers change directory to the directory that contains the launcher before modifying project files. Calling setup through an absolute path from another working directory must not mutate the caller's repository.
+### Supported flags
 
-## What setup does
+| PowerShell flag         | Bash flag                  | Effect                                                                     |
+| ----------------------- | -------------------------- | -------------------------------------------------------------------------- |
+| `-ProjectName <name>`   | `--project-name <name>`    | Sets sanitized project identity                                            |
+| `-SkipGit`              | `--skip-git`               | Skips `git init` and initial commit                                        |
+| `-SkipDeps`             | `--skip-deps`              | Skips package dependency installation                                      |
+| `-EnableBrain`          | `--enable-brain`           | Records `integrations.second_brain=true`                                   |
+| `-EnableGitNexus`       | `--enable-gitnexus`        | Indexes repo + sets `gitnexus=true` + adds `.agents/mcp_config.json` entry |
+| `-EnableCodebaseMemory` | `--enable-codebase-memory` | Records capability flag without executing unpinned installers              |
+| `-NonInteractive`       | `--non-interactive`        | Requires `-ProjectName` / `--project-name`, skips prompts                  |
 
-In order, setup:
+---
 
-1. validates Node and Python availability;
-2. runs the AWF native initializer;
-3. creates local environment/credential files only when an example exists and the destination does not;
-4. records optional integration state and performs pinned GitNexus setup only when requested;
-5. installs dependencies unless skipped;
-6. runs core verification;
-7. initializes Git only when requested and when `.git` does not already exist.
+## Option B — Initialize an existing repository
 
-Non-interactive setup does not silently enable optional integrations.
-
-## Repo-local init without the platform launcher
-
-For a repository that already contains the AWF files:
+When integrating into an existing codebase containing `.awf/` and `.agents/`:
 
 ```bash
-node scripts/awf/init.mjs --project-name my-project --root .
+node scripts/awf/init.mjs --project-name my-existing-app --root .
 node scripts/awf/doctor.mjs --root .
+python .agents/scripts/checklist.py . --core
 ```
 
-Use this path when you want AWF hydration but do not want the launcher to copy env examples, install dependencies, or initialize Git.
+`init.mjs` preserves your lockfile-detected package manager and custom `GEMINI.md` notes outside `<!-- awf:managed:start -->` .. `<!-- awf:managed:end -->`.
 
-If you overlay AWF into an existing repository, inspect the resulting diff before committing. `init` intentionally rewrites AWF-owned state such as `.planning/STATE.md` and managed adapter regions.
+---
 
-## Complete project identity
+## Post-bootstrap customization checklist
 
-After bootstrap, edit `.planning/PROJECT.md` with the project description, stack, and ownership details that matter to the project. Do not put secrets in planning docs.
-
-## Inspect the manifest
-
-Confirm `.awf/manifest.json` has the correct project name, package manager, logical commands, and integration booleans.
-
-If the repository changes package manager later, rerun init deliberately and review the diff.
-
-## Run Doctor
+1. **`.planning/PROJECT.md`**: Fill in description, tech stack, and owner.
+2. **`package.json`**: Replace the placeholder `dev` and `build` scripts (`echo 'Configure your ...'`) with your application's real dev server and build command (until `build` is replaced, `doctor.mjs` reports `WARN build`).
+3. **`.env`, `.env.local`, `.env.test`**: Populate database, auth, and runtime secrets (all gitignored). Run `npm run check:env-parity` after changing `envs/*.example`.
+4. **`Dockerfile` & `docker-compose.yml`**: Align Node version, entrypoint (`dist/index.js`), and services (PostgreSQL 16 example) to your application.
+5. **Diagnostics**: Run:
 
 ```bash
 node scripts/awf/doctor.mjs --root .
+python .agents/scripts/checklist.py . --core
 ```
 
-Doctor checks manifest health, package-manager drift, managed adapters, unsafe shared bypass flags, concrete model pins in managed configuration, MCP runtime pinning, and whether build is real or a placeholder.
+---
 
-A template with no application build is expected to show a build warning.
+## First session in Google Antigravity
 
-## Verify core health
-
-In the source repository:
-
-```bash
-npm run lint
-npm run typecheck
-npm test
-npm run wiki:lint
-npm audit --audit-level=high
-```
-
-Bootstrap/core verification is:
-
-```bash
-python .agent/scripts/checklist.py . --core
-```
-
-Do not use `--core` to bypass project-task artifact requirements after implementation work has started.
-
-## Begin project work
-
-For a substantive request:
-
-1. read `.planning/STATE.md` and `.planning/PROJECT.md`;
-2. read `docs/wiki-index.md` and relevant current docs;
-3. classify the request with `docs/FEATURE_INTAKE.md`;
-4. use the workflow appropriate to the risk lane;
-5. create task artifacts when required;
-6. verify before completion.
-
-## Troubleshooting
-
-### Wrong package manager
-
-Check which lockfile exists. AWF gives lockfiles precedence. Remove stale lockfiles only if they genuinely do not belong to the project, then rerun init.
-
-### Adapter drift
-
-```bash
-node scripts/awf/sync.mjs --root .
-```
-
-Custom text outside AWF managed markers should remain intact.
-
-### `BUILD: NOT_CONFIGURED`
-
-That is not an AWF failure. Configure a real target-project build and update the manifest command if needed.
-
-### Optional integration unavailable
-
-Leave it disabled and continue with native repository/client tools. Optional integrations must not block core work.
-
-### Setup changed the wrong directory
-
-v4.1 launchers are regression-tested to anchor to their own script directory. Treat a recurrence as a bootstrap bug; do not accept mutations in the caller repository as normal behavior.
+- **Antigravity App / IDE:** Open the workspace folder; Antigravity automatically discovers `GEMINI.md`, `.agents/rules/*.md`, `.agents/skills/*/SKILL.md`, `.agents/agents/*.md`, `.agents/hooks.json`, and `.agents/mcp_config.json`. Select **Orchestrator** in the model selector (or configure Planner/Executor pairings in **Settings > Models > Orchestrator Settings**) for routine feature, bugfix, and refactor work.
+- **Antigravity CLI (`agy`):** Launch interactively with `agy` and pick **Orchestrator** in `/model`, or start directly with `agy --model "Orchestrator (...)"`. Note that standalone `/effort` / `--effort` overrides do not apply while `Orchestrator` is selected (reasoning tiers are set inside Orchestrator Settings or `/model`).
+- **Plan & Execute:** Start ideas with `/brainstorm`, requirements with `/ba-pipeline`, specs with `/awf-plan` (or native `/plan` & `/grill-me`), plan review with `/review-plan`, and TDD implementation with `/code`.
+- **Headless CLI:** `agy -p "<prompt>" --output-format json --sandbox` (optionally `--model`).
+- **Scheduled Automations:** Adapt `.agents/examples/daily-pr-triage.sidecar.json` using `/automation`.

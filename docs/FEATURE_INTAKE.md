@@ -16,14 +16,14 @@ request
 
 ## Input types
 
-| Type                 | Typical examples                            | Expected planning surface                      |
-| -------------------- | ------------------------------------------- | ---------------------------------------------- |
-| New feature          | New behavior or product capability          | plan required unless truly tiny                |
-| Change request       | Change accepted behavior                    | plan or bounded patch                          |
-| Bug fix              | Reproduce and correct a defect              | scout/diagnose + regression proof              |
-| Maintenance          | Dependency/config/refactor work             | bounded plan when blast radius is non-trivial  |
-| Documentation        | README/wiki/ADR/current docs                | direct patch if behavior is not changing       |
-| AWF/framework change | Policy, workflow, skill, bootstrap, adapter | plan + framework verification when non-trivial |
+| Type                 | Typical examples                         | Expected planning surface                      |
+| -------------------- | ---------------------------------------- | ---------------------------------------------- |
+| New feature          | New behavior or product capability       | plan required unless truly tiny                |
+| Change request       | Change accepted behavior                 | plan or bounded patch                          |
+| Bug fix              | Reproduce and correct a defect           | scout/diagnose + regression proof              |
+| Maintenance          | Dependency/config/refactor work          | bounded plan when blast radius is non-trivial  |
+| Documentation        | README/wiki/ADR/current docs             | direct patch if behavior is not changing       |
+| AWF/framework change | Policy, skill, subagent, hook, bootstrap | plan + framework verification when non-trivial |
 
 Do not grow one permanent monolithic spec. Use current docs, plans, ADRs and durable lessons for the appropriate purpose.
 
@@ -61,7 +61,7 @@ Rules:
 - do not create ceremony that costs more than the change;
 - artifact gate may be unnecessary when the task is genuinely trivial and policy permits it.
 
-Typical workflow: direct bounded change or `/code --fast` where the active client supports that workflow.
+Typical workflow: direct bounded change or `/code --fast` (with compact contract/risk artifacts).
 
 ## Normal lane
 
@@ -79,7 +79,7 @@ Rules:
 Typical flow:
 
 ```text
-plan -> implementation -> verification -> review
+/awf-plan (or /plan) -> /code -> verification -> review
 ```
 
 ## High-Risk lane
@@ -100,14 +100,14 @@ Rules:
 Typical flow:
 
 ```text
-plan -> design -> approval -> implementation -> test -> review -> audit
+/awf-plan -> /design -> /review-plan -> approval -> /code -> /test -> /audit
 ```
 
 ## Capability-aware routing
 
 AWF does not require one specific MCP to classify risk. If GitNexus or another code-intelligence integration is available, use it when it materially improves impact analysis. If unavailable, use native repository search, symbol/call-site inspection, tests and Git history instead.
 
-Parallel subagents are optional. Parallelize only independent work when the active client supports it safely; otherwise execute the same contract sequentially.
+Parallel subagents (`invoke_subagent`, `run_workflow`, `/swarm`, `/teamwork`) are optional optimizations for independent subtasks; sequential execution remains valid when work has sequential dependencies.
 
 ## User override
 

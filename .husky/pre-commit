@@ -1,2 +1,2 @@
 npx lint-staged
-python .agent/scripts/wiki_lint.py --strict --changed
+python .agents/scripts/wiki_lint.py --strict --changed

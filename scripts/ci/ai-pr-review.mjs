@@ -130,7 +130,7 @@ async function createStructuredIssue(finding, severity) {
     `## 🤖 AI-Detected Issue`,
     ``,
     `> This issue was automatically created by AI PR Review.`,
-    `> **Local AI agents** (Antigravity/Claude) can auto-fix this using \`/fix-issues\`.`,
+    `> **Local AI agents** (Google Antigravity) can auto-fix this using \`/fix-issues\`.`,
     ``,
     `### Metadata`,
     `\`\`\`yaml`,
@@ -321,7 +321,7 @@ If the code is good and has no issues, return:
     if (isFork) {
       commentBody += `> ⚠️ **Security Warning:** This PR is from a fork repository. To prevent supply-chain attacks, auto-fix issues will not be created. Please review and apply changes manually.`;
     } else {
-      commentBody += `> 💡 **To auto-fix:** Run \`/fix-issues\` in your local AI chat (Antigravity/Claude).`;
+      commentBody += `> 💡 **To auto-fix:** Run \`/fix-issues\` in your local Antigravity chat.`;
     }
 
     await postComment(commentBody);

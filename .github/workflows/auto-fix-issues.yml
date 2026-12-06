@@ -37,7 +37,7 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
           REPO_OWNER: ${{ github.repository_owner }}
           REPO_NAME: ${{ github.event.repository.name }}
-          LLM_MODEL: gemini-2.5-flash
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
         run: node scripts/ci/auto-fix-issue.mjs
 
       - name: Create Pull Request

@@ -15,7 +15,7 @@ import { afterEach, describe, expect, test } from "vitest";
 const pythonExe =
   process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3");
 
-const hydratePath = resolve(".agent/scripts/plan_hydrate.py");
+const hydratePath = resolve(".agents/scripts/plan_hydrate.py");
 const tempRoots: string[] = [];
 
 afterEach(() => {

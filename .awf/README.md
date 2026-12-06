@@ -1,17 +1,17 @@
 # `.awf/` — Canonical AWF Configuration
 
-This directory contains the project-local AWF contract introduced in v4.1.
+This directory stores the project-local AWF v5.0 contract for Google Antigravity.
 
 ## Files
 
-- `manifest.json` — project identity, detected toolchain commands, client states, and optional integration states.
-- `policy/core.md` — canonical client-neutral operating policy.
+- `manifest.json` — schema v2 project identity, `platform` metadata (`antigravity` + `.agents`), detected toolchain commands, and optional integration flags (`gitnexus`, `second_brain`, `teleport`, `codebase_memory`).
+- `policy/core.md` — canonical Antigravity operating policy.
 
 ## Ownership
 
-`.awf/policy/core.md` is framework policy. Client adapters reference it rather than copying the full policy.
+`.awf/policy/core.md` is the canonical framework policy referenced by `GEMINI.md` and `.agents/rules/*.md`.
 
-`.awf/manifest.json` is generated/updated by the repo-local AWF engine. Review changes like any other configuration change.
+`.awf/manifest.json` is generated and updated by the repo-local AWF engine (`scripts/awf/`). Review changes like any other configuration file.
 
 ## Related commands
 
@@ -25,8 +25,8 @@ node scripts/awf/exec.mjs test --root .
 
 ## Boundaries
 
-- AWF core defines capabilities and workflow contracts, not concrete vendor models.
-- Adapters preserve user-authored content outside AWF managed regions.
-- Optional integrations must degrade gracefully.
-- Runtime task evidence belongs under `.agent/artifacts/`, not `.awf/`.
+- AWF core defines capabilities and workflow contracts, not concrete vendor model IDs.
+- `GEMINI.md` preserves user-authored content outside AWF managed markers.
+- Optional integrations must degrade gracefully when unavailable.
+- Runtime task evidence belongs under `.agents/artifacts/`, not `.awf/`.
 - Secrets do not belong in this directory.

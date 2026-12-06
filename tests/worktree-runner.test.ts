@@ -16,7 +16,7 @@ import { afterEach, describe, expect, test } from "vitest";
 const pythonExe =
   process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3");
 
-const runnerPath = resolve(".agent/scripts/worktree_runner.py");
+const runnerPath = resolve(".agents/scripts/worktree_runner.py");
 const tempRoots: string[] = [];
 
 afterEach(() => {
@@ -40,7 +40,7 @@ function createTempGitRepo() {
   spawnSync("git", ["commit", "-m", "initial commit"], { cwd: root });
 
   // Make sure checkpoints directory exists if script writes to it
-  mkdirSync(join(root, ".agent", "checkpoints"), { recursive: true });
+  mkdirSync(join(root, ".agents", "checkpoints"), { recursive: true });
 
   return root;
 }
@@ -160,7 +160,7 @@ describe("worktree runner CLI", () => {
     // Checkpoint should be updated to failed
     const checkpointPath = join(
       repo,
-      ".agent",
+      ".agents",
       "checkpoints",
       runId,
       "checkpoint.json",
@@ -199,7 +199,7 @@ describe("worktree runner CLI", () => {
 
     const checkpointPath = join(
       repo,
-      ".agent",
+      ".agents",
       "checkpoints",
       runId,
       "checkpoint.json",
@@ -239,7 +239,7 @@ describe("worktree runner CLI", () => {
 
     const checkpointPath = join(
       repo,
-      ".agent",
+      ".agents",
       "checkpoints",
       runId,
       "checkpoint.json",

@@ -1,23 +1,24 @@
 # AWF Documentation
 
-This directory separates the **current AWF contract** from **historical implementation records**.
+This directory separates the **current AWF v5.0 (Antigravity-Native) contract** from **historical implementation records**.
 
 ## Current documentation
 
 Read these first:
 
 1. [Getting Started](GETTING_STARTED.md) — bootstrap, prerequisites, flags, first verification.
-2. [Architecture](ARCHITECTURE.md) — source-of-truth boundaries, adapters, state, command resolution.
-3. [Operations](OPERATIONS.md) — sync, doctor, verification, artifact and worktree flows.
-4. [Integrations](INTEGRATIONS.md) — optional capabilities and trust boundaries.
+2. [Architecture](ARCHITECTURE.md) — source-of-truth boundaries, `.agents/` customizations, state, command resolution.
+3. [Operations](OPERATIONS.md) — sync, doctor, verification, artifact, hook, and worktree flows.
+4. [Integrations](INTEGRATIONS.md) — optional capabilities (`gitnexus`, `second-brain`, `teleport`, `mcp_config.json`, MCP Apps) and trust boundaries.
 5. [Feature Intake](FEATURE_INTAKE.md) — risk classification and workflow routing.
 6. [Test Matrix](TEST_MATRIX.md) — behavior-to-proof map.
-7. [Wiki Index](wiki-index.md) — conventions, debugging and integration notes.
+7. [Wiki Index](wiki-index.md) — conventions, debugging, and Antigravity reference notes.
 
 ## Templates
 
 - [ADR / decision template](templates/decision.md)
 - [Validation report template](templates/validation-report.md)
+- [Skill authoring template](templates/skill-template.md)
 
 ADRs live under `docs/adr/` once a project starts making durable architecture decisions.
 
@@ -32,7 +33,7 @@ These directories are evidence of how the template evolved, not current instruct
 - `plans/completed/`
 - `wiki/lessons/`
 
-Historical documents may retain old terminology when that matters to the record, but should point readers back to the current contract.
+Historical documents may retain old terminology when that matters to the record, and must not override `.awf/policy/core.md` or `.agents/`.
 
 ## Documentation rules
 

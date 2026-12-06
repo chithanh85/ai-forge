@@ -9,7 +9,7 @@ import { afterEach, describe, expect, test } from "vitest";
 const pythonExe =
   process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3");
 
-const wikiLintPath = resolve(".agent/scripts/wiki_lint.py");
+const wikiLintPath = resolve(".agents/scripts/wiki_lint.py");
 const tempRoots: string[] = [];
 
 afterEach(() => {

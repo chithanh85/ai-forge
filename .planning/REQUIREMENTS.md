@@ -2,7 +2,7 @@
 
 ## Functional Requirements
 
-_To be filled by BA agent during /brainstorm_
+_To be filled during /brainstorm or /ba-pipeline_
 
 ## Non-Functional Requirements
 
@@ -12,4 +12,4 @@ _To be filled by BA agent during /brainstorm_
 
 ## User Stories
 
-_Generated during /plan phase_
+_Generated during /ba-pipeline or /awf-plan_

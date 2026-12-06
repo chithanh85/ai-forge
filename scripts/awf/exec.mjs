@@ -11,16 +11,26 @@ function parseArgs(argv) {
     else if (!out.key) out.key = arg;
     else throw new Error(`Unexpected argument: ${arg}`);
   }
-  if (!out.key) throw new Error("Usage: node scripts/awf/exec.mjs <install|test|lint|typecheck|build|format> [--root PATH]");
+  if (!out.key)
+    throw new Error(
+      "Usage: node scripts/awf/exec.mjs <install|test|lint|typecheck|build|format> [--root PATH]",
+    );
   return out;
 }
 
 const args = parseArgs(process.argv.slice(2));
 const root = resolve(args.root);
-const manifest = JSON.parse(readFileSync(join(root, ".awf", "manifest.json"), "utf8"));
+const manifest = JSON.parse(
+  readFileSync(join(root, ".awf", "manifest.json"), "utf8"),
+);
 const command = manifest?.toolchain?.commands?.[args.key];
 if (!command) throw new Error(`No AWF command configured for '${args.key}'.`);
 process.stdout.write(`[awf:${args.key}] ${command}\n`);
-const result = spawnSync(command, { cwd: root, shell: true, stdio: "inherit", env: process.env });
+const result = spawnSync(command, {
+  cwd: root,
+  shell: true,
+  stdio: "inherit",
+  env: process.env,
+});
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;

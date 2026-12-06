@@ -9,7 +9,7 @@ import { afterEach, describe, expect, test } from "vitest";
 const pythonExe =
   process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3");
 
-const checklistPath = resolve(".agent/scripts/checklist.py");
+const checklistPath = resolve(".agents/scripts/checklist.py");
 const runId = "20260528-review-gate-test";
 const artifactFiles = [
   "context-snippets.json",
@@ -67,7 +67,7 @@ function validArtifacts(): ArtifactMap {
       task: "Plan review gate test",
       sources: [
         {
-          path: ".agent/workflows/review-plan.md",
+          path: ".agents/skills/review-plan/SKILL.md",
           lines: "1-120",
           reason: "review pipeline behavior under test",
           summary: "review scores are enforced",
@@ -94,7 +94,7 @@ function validArtifacts(): ArtifactMap {
       run_id: runId,
       commands: [
         {
-          cmd: "python .agent/scripts/checklist.py .",
+          cmd: "python .agents/scripts/checklist.py .",
           status: "pass",
           summary: "fixture checks passed",
         },
@@ -147,7 +147,7 @@ function validArtifacts(): ArtifactMap {
 }
 
 function writeArtifactRun(root: string, overrides: Partial<ArtifactMap> = {}) {
-  const runDir = join(root, ".agent", "artifacts", runId);
+  const runDir = join(root, ".agents", "artifacts", runId);
   mkdirSync(runDir, { recursive: true });
 
   const artifacts = { ...validArtifacts(), ...overrides };

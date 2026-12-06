@@ -1,8 +1,8 @@
 {
   "name": "awf-enterprise-template",
-  "version": "4.1.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "Client-neutral AI development workflow template",
+  "description": "Google Antigravity Enterprise Workflow Template",
   "scripts": {
     "dev": "echo 'Configure your dev server here'",
     "build": "echo 'Configure your build here'",
@@ -17,13 +17,13 @@
     "typecheck": "tsc --noEmit",
     "prepare": "husky",
     "check:env-parity": "python scripts/maintenance/env_parity_check.py",
-    "wiki:lint": "python .agent/scripts/wiki_lint.py --strict",
-    "verify": "python .agent/scripts/verify_all.py",
+    "wiki:lint": "python .agents/scripts/wiki_lint.py --strict",
+    "verify": "python .agents/scripts/verify_all.py",
     "awf:init": "node scripts/awf/init.mjs",
     "awf:sync": "node scripts/awf/sync.mjs",
     "awf:doctor": "node scripts/awf/doctor.mjs",
     "awf:configure": "node scripts/awf/configure.mjs",
-    "audit": "python .agent/scripts/checklist.py ."
+    "audit": "python .agents/scripts/checklist.py ."
   },
   "devDependencies": {
     "@commitlint/cli": "^19.0.0",

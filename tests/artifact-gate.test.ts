@@ -9,7 +9,7 @@ import { afterEach, describe, expect, test } from "vitest";
 const pythonExe =
   process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3");
 
-const checklistPath = resolve(".agent/scripts/checklist.py");
+const checklistPath = resolve(".agents/scripts/checklist.py");
 const runId = "20260528-test-run";
 const artifactFiles = [
   "context-snippets.json",
@@ -68,7 +68,7 @@ function validArtifacts(): ArtifactMap {
       task: "Artifact gate test",
       sources: [
         {
-          path: ".agent/scripts/checklist.py",
+          path: ".agents/scripts/checklist.py",
           lines: "1-120",
           reason: "validator behavior under test",
           summary: "artifact validation is enforced",
@@ -95,7 +95,7 @@ function validArtifacts(): ArtifactMap {
       run_id: runId,
       commands: [
         {
-          cmd: "python .agent/scripts/checklist.py .",
+          cmd: "python .agents/scripts/checklist.py .",
           status: "pass",
           summary: "fixture checks passed",
         },
@@ -155,8 +155,9 @@ function writeArtifactRun(
   root: string,
   overrides: Partial<ArtifactMap> = {},
   omitFile?: ArtifactFile,
+  baseDir: ".agents" | ".agent" = ".agents",
 ) {
-  const runDir = join(root, ".agent", "artifacts", runId);
+  const runDir = join(root, baseDir, "artifacts", runId);
   mkdirSync(runDir, { recursive: true });
 
   const artifacts = { ...validArtifacts(), ...overrides };
@@ -198,7 +199,7 @@ describe("artifact gate checklist hook", () => {
 
   test("fails when no artifact run directory exists", () => {
     const root = createProjectRoot();
-    mkdirSync(join(root, ".agent", "artifacts"), { recursive: true });
+    mkdirSync(join(root, ".agents", "artifacts"), { recursive: true });
 
     const result = runChecklist(root);
 
@@ -206,9 +207,20 @@ describe("artifact gate checklist hook", () => {
     expect(result.stdout).toContain("No artifact run directories found");
   });
 
+  test("falls back to legacy .agent/artifacts when .agents/artifacts has no runs", () => {
+    const root = createProjectRoot();
+    mkdirSync(join(root, ".agents", "artifacts"), { recursive: true });
+    writeArtifactRun(root, {}, undefined, ".agent");
+
+    const result = runChecklist(root);
+
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("Artifact Gate");
+  });
+
   test("bootstrap core verification can skip the project artifact gate explicitly", () => {
     const root = createProjectRoot();
-    mkdirSync(join(root, ".agent", "artifacts"), { recursive: true });
+    mkdirSync(join(root, ".agents", "artifacts"), { recursive: true });
 
     const result = runChecklist(root, ["--core"]);
 

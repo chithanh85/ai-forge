@@ -22,7 +22,8 @@ Prefer logical AWF commands when configured:
 node scripts/awf/exec.mjs lint --root .
 node scripts/awf/exec.mjs typecheck --root .
 node scripts/awf/exec.mjs test --root .
-<python3> .agent/scripts/checklist.py .
+python .agents/scripts/checklist.py .
+node scripts/awf/doctor.mjs --root .
 ```
 
 Record the actual commands executed if the target project uses different validation surfaces.
@@ -37,6 +38,7 @@ Record the actual commands executed if the target project uses different validat
 | Integration tests | pass / fail / n-a                      |                  |
 | E2E / smoke       | pass / fail / n-a                      |                  |
 | Artifact gate     | pass / fail / n-a                      |                  |
+| Doctor check      | pass / fail / n-a                      |                  |
 | Security review   | pass / warn / fail / n-a               |                  |
 | Build             | pass / fail / **NOT_CONFIGURED** / n-a |                  |
 
@@ -50,7 +52,7 @@ Never report a placeholder build as `pass`.
 
 ## Adversarial checks
 
-What assumptions, edge cases or rationalizations were challenged?
+What assumptions, edge cases, or rationalizations were challenged?
 
 ## Known limitations
 
@@ -60,4 +62,4 @@ List unresolved issues or evidence gaps. Do not hide them to obtain a PASS verdi
 
 **PASS** / **WARN** / **FAIL**
 
-If task artifacts are required, reference `.agent/artifacts/<run-id>/verification.json` and the associated risk/review/adversarial artifacts.
+If task artifacts are required, reference `.agents/artifacts/<run-id>/verification.json` and the associated risk/review/adversarial artifacts.

@@ -28,5 +28,5 @@ jobs:
       - run: npm ci
       - run: npm run lint:check
       - run: npm run typecheck
-      - run: python .agent/scripts/wiki_lint.py --strict
+      - run: python .agents/scripts/wiki_lint.py --strict
       - run: npm test

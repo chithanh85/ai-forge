@@ -8,11 +8,11 @@ Usage: python scripts/maintenance/skillify.py
 import re
 from pathlib import Path
 
-SKILL_DIR = Path(".agent/skills")
+SKILL_DIR = Path(".agents/skills")
 ALREADY_DYNAMIC = {
     "system-design", "database-design", "api-patterns",
     "testing-patterns", "vulnerability-scanner",
-    "deployment-procedures", "brainstorming", "plan-writing",
+    "deployment-procedures", "brainstorm", "plan-writing",
 }
 
 CONTEXT_BLOCK = """

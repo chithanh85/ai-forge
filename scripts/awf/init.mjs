@@ -11,7 +11,8 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--root") out.root = argv[++i] ?? "";
-    else if (arg === "--project-name" || arg === "-p") out.projectName = argv[++i] ?? "";
+    else if (arg === "--project-name" || arg === "-p")
+      out.projectName = argv[++i] ?? "";
     else if (arg === "--help" || arg === "-h") out.help = true;
     else throw new Error(`Unknown option: ${arg}`);
   }
@@ -19,15 +20,19 @@ function parseArgs(argv) {
 }
 
 function safeProjectName(value) {
-  const normalized = String(value || "").trim().replace(/[^a-zA-Z0-9_-]+/g, "-");
-  if (!normalized) throw new Error("Project name is required. Use --project-name <name>.");
+  const normalized = String(value || "")
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]+/g, "-");
+  if (!normalized)
+    throw new Error("Project name is required. Use --project-name <name>.");
   return normalized;
 }
 
 function detectPackageManager(root) {
   if (existsSync(join(root, "pnpm-lock.yaml"))) return "pnpm";
   if (existsSync(join(root, "yarn.lock"))) return "yarn";
-  if (existsSync(join(root, "bun.lock")) || existsSync(join(root, "bun.lockb"))) return "bun";
+  if (existsSync(join(root, "bun.lock")) || existsSync(join(root, "bun.lockb")))
+    return "bun";
   if (existsSync(join(root, "package-lock.json"))) return "npm";
   const packageJsonPath = join(root, "package.json");
   if (existsSync(packageJsonPath)) {
@@ -83,7 +88,8 @@ function commandMap(manager) {
 function writeJson(path, data) {
   mkdirSync(dirname(path), { recursive: true });
   const next = `${JSON.stringify(data, null, 2)}\n`;
-  if (!existsSync(path) || readFileSync(path, "utf8") !== next) writeFileSync(path, next, "utf8");
+  if (!existsSync(path) || readFileSync(path, "utf8") !== next)
+    writeFileSync(path, next, "utf8");
 }
 
 function replaceInFile(path, transform) {
@@ -99,7 +105,11 @@ function hydratePackage(root, name) {
   const path = join(root, "package.json");
   if (!existsSync(path)) return;
   const pkg = JSON.parse(readFileSync(path, "utf8"));
-  if (pkg.name === "ai-forge" || pkg.name === "awf-enterprise-template" || !pkg.name) {
+  if (
+    pkg.name === "ai-forge" ||
+    pkg.name === "awf-enterprise-template" ||
+    !pkg.name
+  ) {
     pkg.name = name;
     writeJson(path, pkg);
   }
@@ -110,12 +120,15 @@ function hydrateProjectDoc(root, name) {
   replaceInFile(path, (text) =>
     text
       .replace(/^_Your project name_$/m, name)
-      .replace(/^_One-paragraph description of what this project does\._$/m, "_Describe what this project does._"),
+      .replace(
+        /^_One-paragraph description of what this project does\._$/m,
+        "_Describe what this project does._",
+      ),
   );
 }
 
 function freshState(name, manager) {
-  return `# Project State — AI reads this FIRST at every session\n\n## Current Phase\n\n- [x] AWF initialized for **${name}**\n- [ ] Planning\n- [ ] Design\n- [ ] Implementation\n- [ ] Testing\n- [ ] Deployment\n\n## Toolchain\n\n- Package manager: **${manager}**\n- Canonical configuration: \`.awf/manifest.json\`\n\n## Last Session\n\n_No project session recorded yet._\n\n## Active Tasks\n\n_None._\n\n## Known Issues\n\n_None._\n`;
+  return `# Project State — AI reads this FIRST at every session\n\n## Current Phase\n\n- [x] AWF v5.0 initialized for **${name}** (Antigravity-native)\n- [ ] Planning\n- [ ] Design\n- [ ] Implementation\n- [ ] Testing\n- [ ] Deployment\n\n## Toolchain & Customizations\n\n- Package manager: **${manager}**\n- Canonical configuration: \`.awf/manifest.json\`\n- Root rule: \`GEMINI.md\`\n- Antigravity customizations: \`.agents/\` (\`skills/\`, \`agents/\`, \`rules/\`, \`hooks.json\`, \`mcp_config.json\`)\n\n## Last Session\n\n_No project session recorded yet._\n\n## Active Tasks\n\n_None._\n\n## Known Issues\n\n_None._\n`;
 }
 
 export function initializeAwf({ root = DEFAULT_ROOT, projectName }) {
@@ -127,11 +140,6 @@ export function initializeAwf({ root = DEFAULT_ROOT, projectName }) {
   hydratePackage(resolvedRoot, name);
   hydrateProjectDoc(resolvedRoot, name);
 
-  const codexConfig = join(resolvedRoot, ".codex", "config.toml");
-  replaceInFile(codexConfig, (text) =>
-    text.replace(/name\s*=\s*"(?:\{\{AWF_PROJECT_NAME\}\}|ai-forge|awf-enterprise-template)"/, `name = "${name}"`),
-  );
-
   const statePath = join(resolvedRoot, ".planning", "STATE.md");
   mkdirSync(dirname(statePath), { recursive: true });
   const nextState = freshState(name, manager);
@@ -140,23 +148,21 @@ export function initializeAwf({ root = DEFAULT_ROOT, projectName }) {
   }
 
   const manifest = {
-    schema_version: 1,
+    schema_version: 2,
     project: { name },
+    platform: {
+      target: "antigravity",
+      customization_root: ".agents",
+      surfaces: ["app", "cli", "ide", "sdk"],
+    },
     toolchain: {
       package_manager: manager,
       commands,
-    },
-    clients: {
-      codex: "auto",
-      gemini: "auto",
-      claude: "auto",
     },
     integrations: {
       gitnexus: false,
       second_brain: false,
       teleport: false,
-      open_design: false,
-      clawpatch: false,
       codebase_memory: false,
     },
   };
@@ -168,14 +174,23 @@ export function initializeAwf({ root = DEFAULT_ROOT, projectName }) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write("Usage: node scripts/awf/init.mjs --project-name NAME [--root PATH]\n");
+    process.stdout.write(
+      "Usage: node scripts/awf/init.mjs --project-name NAME [--root PATH]\n",
+    );
     return;
   }
-  const manifest = initializeAwf({ root: args.root, projectName: args.projectName });
-  process.stdout.write(`AWF initialized for ${manifest.project.name} (${manifest.toolchain.package_manager}).\n`);
+  const manifest = initializeAwf({
+    root: args.root,
+    projectName: args.projectName,
+  });
+  process.stdout.write(
+    `AWF initialized for ${manifest.project.name} (${manifest.toolchain.package_manager}).\n`,
+  );
 }
 
-const invoked = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const invoked =
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invoked) {
   try {
     main();

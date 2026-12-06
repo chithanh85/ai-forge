@@ -84,10 +84,10 @@ describe("Git Optimizer Script", () => {
     ]);
 
     expect(initRes.status).toBe(0);
-    expect(existsSync(join(repo, ".agent", "optimize-state.json"))).toBe(true);
+    expect(existsSync(join(repo, ".agents", "optimize-state.json"))).toBe(true);
 
     const state1 = JSON.parse(
-      readFileSync(join(repo, ".agent", "optimize-state.json"), "utf8"),
+      readFileSync(join(repo, ".agents", "optimize-state.json"), "utf8"),
     );
     expect(state1.baselineMetric).toBe(100);
     expect(state1.bestMetric).toBe(100);
@@ -108,7 +108,7 @@ describe("Git Optimizer Script", () => {
     expect(eval1Res.stdout).toContain('"improved": true');
 
     const state2 = JSON.parse(
-      readFileSync(join(repo, ".agent", "optimize-state.json"), "utf8"),
+      readFileSync(join(repo, ".agents", "optimize-state.json"), "utf8"),
     );
     expect(state2.bestMetric).toBe(150);
 
@@ -141,7 +141,9 @@ describe("Git Optimizer Script", () => {
     );
 
     // State file is deleted
-    expect(existsSync(join(repo, ".agent", "optimize-state.json"))).toBe(false);
+    expect(existsSync(join(repo, ".agents", "optimize-state.json"))).toBe(
+      false,
+    );
   });
 
   test("Given dirty working tree, when finish is run, then it blocks", () => {

@@ -5,7 +5,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
-const STATE_FILE = path.join(process.cwd(), ".agent", "optimize-state.json");
+const STATE_FILE = path.join(process.cwd(), ".agents", "optimize-state.json");
 
 // Helper to run commands and get output
 function runCmd(cmd, options = {}) {
@@ -96,7 +96,7 @@ function init(args) {
     process.exit(1);
   }
 
-  // Ensure .agent folder exists
+  // Ensure .agents folder exists
   const agentDir = path.dirname(STATE_FILE);
   if (!fs.existsSync(agentDir)) {
     fs.mkdirSync(agentDir, { recursive: true });
@@ -203,7 +203,7 @@ function evaluate() {
     console.log(run.stdout);
     console.log(run.stderr);
     runCmd("git reset --hard");
-    runCmd("git clean -df -e .agent/ -e .codex/");
+    runCmd("git clean -df -e .agents/ -e .agent/");
     printJson({ status: "failed", reason: "benchmark_failed" });
     return;
   }
@@ -215,7 +215,7 @@ function evaluate() {
       "warning",
     );
     runCmd("git reset --hard");
-    runCmd("git clean -df -e .agent/ -e .codex/");
+    runCmd("git clean -df -e .agents/ -e .agent/");
     printJson({ status: "failed", reason: "failed_to_extract_metric" });
     return;
   }
@@ -232,7 +232,7 @@ function evaluate() {
   if (!improved) {
     log("No metric improvement. Reverting changes...", "warning");
     runCmd("git reset --hard");
-    runCmd("git clean -df -e .agent/ -e .codex/");
+    runCmd("git clean -df -e .agents/ -e .agent/");
     printJson({
       status: "rejected",
       improved: false,
@@ -253,7 +253,7 @@ function evaluate() {
       console.log(testRun.stdout);
       console.log(testRun.stderr);
       runCmd("git reset --hard");
-      runCmd("git clean -df -e .agent/ -e .codex/");
+      runCmd("git clean -df -e .agents/ -e .agent/");
       printJson({
         status: "rejected",
         reason: "safety_tests_failed",
@@ -276,11 +276,15 @@ function evaluate() {
 
     // Skip state files and checkpoints
     if (
+      filePath === ".agents/optimize-state.json" ||
+      filePath === ".agents/ratchet-state.json" ||
       filePath === ".agent/optimize-state.json" ||
       filePath === ".agent/ratchet-state.json"
     )
       return;
     if (
+      filePath.startsWith(".agents/checkpoints/") ||
+      filePath.startsWith(".agents/artifacts/") ||
       filePath.startsWith(".agent/checkpoints/") ||
       filePath.startsWith(".agent/artifacts/")
     )
@@ -294,7 +298,7 @@ function evaluate() {
 
     // Stage other modified source files
     if (statusCode.includes("M")) {
-      if (!filePath.startsWith(".agent/") && !filePath.startsWith(".codex/")) {
+      if (!filePath.startsWith(".agents/") && !filePath.startsWith(".agent/")) {
         filesToStage.push(filePath);
       }
       return;
@@ -318,8 +322,8 @@ function evaluate() {
         filePath.startsWith(".tmp/") ||
         filePath.startsWith("coverage/") ||
         filePath.startsWith("node_modules/") ||
-        filePath.startsWith(".agent/") ||
-        filePath.startsWith(".codex/");
+        filePath.startsWith(".agents/") ||
+        filePath.startsWith(".agent/");
       if (isSourceFile && !isTempDir) {
         filesToStage.push(filePath);
       }
@@ -376,11 +380,15 @@ function finish() {
       const filePath = line.substring(2).trim();
       // Only ignore state files and internal checkpoints/artifacts
       if (
+        filePath === ".agents/optimize-state.json" ||
+        filePath === ".agents/ratchet-state.json" ||
         filePath === ".agent/optimize-state.json" ||
         filePath === ".agent/ratchet-state.json"
       )
         return false;
       if (
+        filePath.startsWith(".agents/checkpoints/") ||
+        filePath.startsWith(".agents/artifacts/") ||
         filePath.startsWith(".agent/checkpoints/") ||
         filePath.startsWith(".agent/artifacts/")
       )

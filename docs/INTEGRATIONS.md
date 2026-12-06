@@ -1,92 +1,94 @@
-# Optional Integrations
+# Optional Integrations (Antigravity Ecosystem)
 
-AWF v4.1 distinguishes **core correctness** from **optional capability**. A project should still be usable when optional integrations are unavailable.
+AWF v5.0 strictly separates **core correctness** from **optional capabilities**. Every workflow in `.agents/` must remain functional when optional MCP servers or external bridges are absent.
 
-## Integration contract
+## Integration lifecycle contract
 
 ```text
 detect -> explicitly enable -> configure -> verify -> use -> degrade gracefully
 ```
 
-Shared AWF policy must not assume a particular account, model, sibling directory, endpoint, or remote installer exists on another user's machine.
+Shared AWF rules and skills never assume a particular developer account, remote server, sibling directory, or vendor model ID is present.
 
-## GitNexus
+---
 
-Purpose: repository graph/code-intelligence support such as impact analysis and navigation.
+## 1. Workspace MCP Servers & MCP Apps (`.agents/mcp_config.json`)
 
-Current source behavior:
+Antigravity merges workspace servers from `.agents/mcp_config.json` with personal user servers in `~/.gemini/config/mcp_config.json` and enabled plugins:
 
-- `.mcp.json` contains a pinned `gitnexus@1.6.10` MCP transport definition.
-- `--EnableGitNexus` / `--enable-gitnexus` runs pinned analyze/setup and records `integrations.gitnexus=true`.
-- AWF workflows must still degrade to native repository search/analysis when GitNexus is unavailable.
+- **Default template state:** `.agents/mcp_config.json` ships empty (`{"mcpServers": {}}`) to match `.awf/manifest.json` defaults (`integrations.gitnexus: false`).
+- **Stdio transport:** Define `"command"`, `"args"`, `"env"`, and optional `"cwd"`. Always pin package versions (e.g., `gitnexus@1.6.10`); `doctor.mjs` rejects `@latest`.
+- **Streamable HTTP transport:** Use `"url"` or `"serverUrl"` with optional `"headers"`. `doctor.mjs` rejects deprecated `sseUrl` and `httpUrl` fields.
+- **MCP Apps (`ui://`):** Custom MCP servers built via `.agents/skills/mcp-builder/` can return interactive HTML resources (`text/html;profile=mcp-app`) inline, in `aux_pane`, or `global` using `@modelcontextprotocol/ext-apps`.
 
-Some clients auto-launch `.mcp.json`; therefore transport availability and AWF workflow opt-in are separate concepts. The manifest boolean says whether AWF should rely on the capability. It is not a universal process supervisor for every client.
+---
 
-## Second Brain
+## 2. GitNexus (`integrations.gitnexus`)
 
-Purpose: optional durable recall across sessions.
+Purpose: symbol-level call graphs, execution flows, and blast-radius analysis (`context`, `impact`, `detect_changes`, `query`).
 
-AWF does not ship the cloud memory service implementation here. `second-brain/README.md` documents the integration boundary. When unavailable, local auto-memory may be used when appropriate.
+- **Enable / disable:** Running `setup-enterprise` with `-EnableGitNexus` / `--enable-gitnexus` executes `npx -y gitnexus@1.6.10 analyze --skip-embeddings` and enables the integration cleanly without running multi-client `gitnexus setup`. Or run:
+  ```bash
+  node scripts/awf/configure.mjs --root . --integration gitnexus=true
+  ```
+- **Automatic reconciliation:** `configure.mjs` adds `gitnexus@1.6.10` (`npx -y gitnexus@1.6.10 mcp`) to `.agents/mcp_config.json` when `gitnexus=true` and removes it when `gitnexus=false`.
+- **Fallback:** When disabled or unavailable, AWF uses native repository search, direct test execution, and Git diff history.
 
-Do not block core work because remote memory is offline.
+---
 
-## Codebase Memory
+## 3. Second Brain (`integrations.second_brain`)
 
-Setup can record `codebase_memory=true`, but AWF deliberately does **not** execute an unpinned remote installer.
+Purpose: optional cross-session durable memory (`recall`, `remember`, `append`, `link`).
 
-If a project wants this capability, review and pin the upstream release, configure it explicitly, verify it independently, then allow workflows to rely on it.
+- See [second-brain/README.md](../second-brain/README.md) for deployment/configuration boundaries.
+- Enable flag: `node scripts/awf/configure.mjs --root . --integration second_brain=true`.
+- **Local fallback:** When the MCP server is unavailable, use `.agents/skills/auto-memory/scripts/local_brain.py` (`remember`, `recall`, `recent`, `stats`) backed by `docs/wiki/lessons/`.
 
-## Rune
+---
 
-Rune is a separate optional hook/skill-mesh integration.
+## 4. Browser Automation & Visual Telemetry
 
-```powershell
-.\scripts\maintenance\setup-rune.ps1
-```
+- **Native `browser` subagent (`/browser`):** Primary tool in Antigravity for interactive web verification, UI walkthroughs, and setup fallback (`/setup-services`).
+- **`chrome-devtools-mcp` / `playwright` MCP:** Optional MCP servers when automated DOM snapshots, Lighthouse/trace audits, console messages, or network inspection are needed.
 
-The script currently pins `@rune-kit/rune@2.32.0`. Rune may modify client hook/configuration files; review its diff and upstream behavior before enabling it globally.
+---
 
-AWF does not maintain a model-name translation table for Rune. Model routing remains the responsibility of Rune/the active client/user configuration.
+## 5. Scheduled Automations (`sidecar.json` & `/schedule`)
 
-See [wiki/integration/rune.md](wiki/integration/rune.md).
+- **Recurring desktop schedules (`/automation`):** Stored by Antigravity App under `~/.gemini/config/sidecars/<id>/sidecar.json` (`"builtin": "schedule"`), supporting `--reuse-conversation` and scoped `agent_permissions.access_grants`.
+- Adapt [.agents/examples/daily-pr-triage.sidecar.json](../.agents/examples/daily-pr-triage.sidecar.json) as a starting template.
+- **In-session timers/crons (`/schedule`):** Use Antigravity's native `schedule` tool instead of shell `sleep` polling.
 
-## Open Design
+---
 
-Open Design is an external design capability, not a core dependency.
+## 6. Headless Antigravity CLI CI (`agy`) & Self-Hosted Runner
 
-AWF no longer instructs users to execute the previously referenced broken/unverified npm MCP package. If a project runs a compatible Open Design daemon/endpoint, configure that endpoint through the relevant client's documented mechanism and verify it before use.
+- [auto-fix-issue.mjs](../scripts/ci/auto-fix-issue.mjs) invokes headless Antigravity CI via:
+  ```bash
+  agy -p "<prompt>" --output-format json --print-timeout 5m --sandbox
+  ```
+  Set the GitHub Actions repository variable `LLM_MODEL` to pass `--model` (including `Orchestrator` presets when supported by your runner account; standalone `--effort` is ignored in `Orchestrator` mode).
+- [install-github-runner.sh](../scripts/deploy/install-github-runner.sh) provisions a Linux `self-hosted` GitHub Actions runner (`actions/runner` `v2.334.0`) for `ai-pr-review.yml` and `auto-fix-issues.yml`.
 
-## Clawpatch
+---
 
-Clawpatch is an optional local proactive-review workflow. `.clawpatch/` runtime state is ignored by Git.
+## 7. Teleport AFK Bridge (`integrations.teleport`)
 
-Do not treat findings as automatically correct or allow generated patches to skip normal diff review, tests, or approval gates.
+Optional sibling repository (`../teleport/`) configured via `/setup-teleport` and `teleport-bridge` skill for Telegram progress notifications. Store credentials exclusively in gitignored `../teleport/.env` or `credentials/telegram.env` (never commit tokens).
 
-## Teleport / remote reporting
+---
 
-Teleport-style reporting is project-specific. Core does not assume a sibling `../teleport` repository, Telegram credentials, or a running bridge.
+## 8. Codebase Memory Policy (`integrations.codebase_memory`)
 
-If enabled, keep reporting credentials in ignored local files and treat remote commands as a separate trust boundary.
+Bootstrap accepts `-EnableCodebaseMemory` / `--enable-codebase-memory` to record `integrations.codebase_memory=true` in `.awf/manifest.json`, but intentionally **refuses** to run unpinned remote install scripts automatically. Inspect and pin any upstream binary yourself before integrating.
 
-## AI coding clients
+---
 
-AWF ships adapters for broad client families, but adapters do not grant capabilities a client does not have.
+## 9. Google Antigravity Platform Surfaces
 
-- `AGENTS.md`: AGENTS-compatible clients such as Codex environments.
-- `GEMINI.md`: Gemini/Antigravity-family entrypoint.
-- `CLAUDE.md`: Claude-compatible entrypoint.
-
-The client owns actual model availability, subagent support, browser/computer tools, sandbox policy, approvals, rate limits, and authentication.
-
-## Secrets
-
-Keep real values in ignored local files such as:
-
-```text
-.env
-.env.local
-credentials/credentials.toml
-credentials/telegram.env
-```
-
-Never place a real secret in `.awf/manifest.json`, shared adapters, docs, task artifacts, or committed example files.
+| Surface                     | Key Capabilities Used by AWF v5.0                                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Antigravity App**         | `Orchestrator` (Planner ↔ Executor), parallel workspaces, `/swarm`, `/teamwork`, Automations                                |
+| **Antigravity CLI (`agy`)** | Interactive TUI (`agy`, `/model` Orchestrator picker), headless CI (`agy -p --output-format json`), `agy mcp`, `agy plugin` |
+| **IDE & Extensions**        | VS Code, JetBrains, Visual Studio, Eclipse, Android Studio, Zed, Xcode integration                                          |
+| **Python SDK**              | `pip install google-antigravity` (`Agent`, `LocalAgentConfig`, `CapabilitiesConfig`)                                        |

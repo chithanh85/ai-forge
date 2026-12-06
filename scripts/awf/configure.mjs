@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve, join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { syncAwf } from "./sync.mjs";
 
 function parseArgs(argv) {
@@ -23,7 +23,9 @@ function parseBoolean(value) {
 
 const args = parseArgs(process.argv.slice(2));
 if (args.help) {
-  process.stdout.write("Usage: node scripts/awf/configure.mjs --integration NAME=true [--integration NAME=false] [--root PATH]\n");
+  process.stdout.write(
+    "Usage: node scripts/awf/configure.mjs --integration NAME=true [--integration NAME=false] [--root PATH]\n",
+  );
   process.exit(0);
 }
 const root = resolve(args.root);
@@ -32,10 +34,32 @@ const manifest = JSON.parse(readFileSync(path, "utf8"));
 manifest.integrations ??= {};
 for (const item of args.integrations) {
   const [name, rawValue] = item.split("=", 2);
-  if (!name || rawValue === undefined) throw new Error(`Invalid --integration '${item}'. Use NAME=true|false.`);
+  if (!name || rawValue === undefined)
+    throw new Error(`Invalid --integration '${item}'. Use NAME=true|false.`);
   manifest.integrations[name] = parseBoolean(rawValue);
 }
 const next = `${JSON.stringify(manifest, null, 2)}\n`;
 if (readFileSync(path, "utf8") !== next) writeFileSync(path, next, "utf8");
+
+if (Object.prototype.hasOwnProperty.call(manifest.integrations, "gitnexus")) {
+  const mcpPath = join(root, ".agents", "mcp_config.json");
+  const currentRaw = existsSync(mcpPath) ? readFileSync(mcpPath, "utf8") : "";
+  const mcpConfig = currentRaw ? JSON.parse(currentRaw) : {};
+  mcpConfig.mcpServers ??= {};
+  if (manifest.integrations.gitnexus === true) {
+    mcpConfig.mcpServers.gitnexus = {
+      command: "npx",
+      args: ["-y", "gitnexus@1.6.10", "mcp"],
+    };
+  } else {
+    delete mcpConfig.mcpServers.gitnexus;
+  }
+  const nextMcp = `${JSON.stringify(mcpConfig, null, 2)}\n`;
+  if (currentRaw !== nextMcp) {
+    mkdirSync(dirname(mcpPath), { recursive: true });
+    writeFileSync(mcpPath, nextMcp, "utf8");
+  }
+}
+
 syncAwf({ root });
 process.stdout.write("AWF integration configuration updated.\n");

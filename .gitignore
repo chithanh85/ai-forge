@@ -56,17 +56,17 @@ tmp/
 vbsec-reports/
 .vbsec-tmp/
 
-# Open Design runtime (local SQLite + project artifacts)
-.od/
+# Clawpatch / legacy local state
+# (removed .claude/, .clawpatch/, .od/)
 
-# Clawpatch local state (findings, patches, runs)
-.clawpatch/
-
-# Claude Code CLI state
-.claude/
-
-# AWF checkpoints
+# AWF checkpoints & runtime state
 .agent/checkpoints/
+.agents/checkpoints/
+.agents/artifacts/*
+!.agents/artifacts/README.md
+.agents/optimize-state.json
+.agents/ratchet-state.json
+.harness-state/
 
 # Python compile cache
 **/__pycache__/

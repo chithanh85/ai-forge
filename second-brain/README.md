@@ -4,7 +4,7 @@
 
 ## AWF expectation
 
-When a compatible Second Brain integration is available, agents may use it for durable decisions and lessons on non-trivial work. When it is unavailable, core work must continue and may use the local auto-memory fallback under `.agent/skills/auto-memory/` when appropriate.
+When a compatible Second Brain integration is available, agents may use it for durable decisions and lessons on non-trivial work. When it is unavailable, core work must continue and may use the local auto-memory fallback under `.agents/skills/auto-memory/scripts/local_brain.py` when appropriate.
 
 Remote memory must never be required to understand the current repository; durable project truth still belongs in Git, `.planning/`, `.awf/`, and `docs/`.
 

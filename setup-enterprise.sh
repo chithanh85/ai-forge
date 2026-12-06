@@ -38,7 +38,6 @@ if [[ "$NON_INTERACTIVE" == false ]]; then
 fi
 if [[ "$ENABLE_GITNEXUS" == true ]]; then
   npx -y gitnexus@1.6.10 analyze --skip-embeddings
-  npx -y gitnexus@1.6.10 setup
 fi
 if [[ "$ENABLE_CODEBASE_MEMORY" == true ]]; then
   echo "WARN: Codebase-Memory requested. AWF will not execute an unpinned remote installer; configure it explicitly after reviewing its release."
@@ -48,7 +47,7 @@ node scripts/awf/configure.mjs --root . \
   --integration "gitnexus=$ENABLE_GITNEXUS" \
   --integration "codebase_memory=$ENABLE_CODEBASE_MEMORY"
 [[ "$SKIP_DEPS" == true ]] || node scripts/awf/exec.mjs install --root .
-"$PYTHON_BIN" .agent/scripts/checklist.py . --core
+"$PYTHON_BIN" .agents/scripts/checklist.py . --core
 if [[ "$SKIP_GIT" == false && ! -d .git ]]; then git init; git add .; git commit -m "chore: initialize project from AWF template"; fi
 echo "Setup complete for $SAFE_NAME"
 echo "Next: fill credentials and update .planning/PROJECT.md description/stack."

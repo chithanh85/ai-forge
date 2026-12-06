@@ -1,7 +1,12 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": {
     "name": "awf-enterprise-template"
+  },
+  "platform": {
+    "target": "antigravity",
+    "customization_root": ".agents",
+    "surfaces": ["app", "cli", "ide", "sdk"]
   },
   "toolchain": {
     "package_manager": "npm",
@@ -14,17 +19,10 @@
       "format": "npm run format"
     }
   },
-  "clients": {
-    "codex": "auto",
-    "gemini": "auto",
-    "claude": "auto"
-  },
   "integrations": {
     "gitnexus": false,
     "second_brain": false,
     "teleport": false,
-    "open_design": false,
-    "clawpatch": false,
     "codebase_memory": false
   }
 }

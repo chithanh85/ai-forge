@@ -15,7 +15,7 @@ import { afterEach, describe, expect, test } from "vitest";
 const pythonExe =
   process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3");
 
-const sessionManagerPath = resolve(".agent/scripts/session_manager.py");
+const sessionManagerPath = resolve(".agents/scripts/session_manager.py");
 const tempRoots: string[] = [];
 
 afterEach(() => {
@@ -63,7 +63,7 @@ describe("session checkpoint CLI", () => {
 
     const checkpointPath = join(
       root,
-      ".agent",
+      ".agents",
       "checkpoints",
       runId,
       "checkpoint.json",
@@ -95,7 +95,7 @@ describe("session checkpoint CLI", () => {
     ]);
 
     expect(result.status).not.toBe(0);
-    const badPath = join(root, ".agent", "bad-dir");
+    const badPath = join(root, ".agents", "bad-dir");
     expect(existsSync(badPath)).toBe(false);
   });
 
@@ -119,7 +119,7 @@ describe("session checkpoint CLI", () => {
 
     const checkpointPath = join(
       root,
-      ".agent",
+      ".agents",
       "checkpoints",
       runId,
       "checkpoint.json",
@@ -176,7 +176,7 @@ describe("session checkpoint CLI", () => {
 
     const checkpointPath = join(
       root,
-      ".agent",
+      ".agents",
       "checkpoints",
       runId,
       "checkpoint.json",
@@ -229,7 +229,7 @@ describe("session checkpoint CLI", () => {
 
     const checkpointPath = join(
       root,
-      ".agent",
+      ".agents",
       "checkpoints",
       runId,
       "checkpoint.json",
@@ -274,7 +274,7 @@ describe("session checkpoint CLI", () => {
 
     const checkpointPath = join(
       root,
-      ".agent",
+      ".agents",
       "checkpoints",
       runId,
       "checkpoint.json",

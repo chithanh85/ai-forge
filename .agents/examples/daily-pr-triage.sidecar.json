@@ -1,0 +1,21 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=Asia/Ho_Chi_Minh 0 9 * * 1-5",
+    "--reuse-conversation",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "Check open pull requests and auto-fixable issues in the repository, summarize any failing checks or review comments, and compare changes since the previous run."
+  ],
+  "restart_policy": "always",
+  "display_name": "Weekday PR & Issue Triage",
+  "description": "Every weekday at 9:00 AM (Asia/Ho_Chi_Minh), reviews open PRs and auto-fixable issues in the same conversation.",
+  "agent_permissions": {
+    "access_grants": [
+      "command(gh pr list)",
+      "command(gh pr view)",
+      "command(gh issue list)"
+    ]
+  }
+}
