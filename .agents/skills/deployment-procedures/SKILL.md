@@ -1,9 +1,6 @@
 ---
 name: deployment-procedures
 description: "Use when deploying, setting up CI/CD, configuring Docker, or managing releases. Reads deployment config before advising."
-allowed-tools: Read, Write, Edit, Glob, Grep, RunCommand
-version: 2.0
-priority: HIGH
 ---
 
 # Deployment Procedures — Safe Shipping
@@ -27,7 +24,7 @@ priority: HIGH
 ```
 1. Check existing CI: .github/workflows/ — what's already configured?
 2. Check Docker: Dockerfile, docker-compose.yml — what's containerized?
-3. Check package.json scripts: "build", "start", "dev", "deploy"
+3. Check .awf/manifest.json (`toolchain.commands`) and package.json scripts: "build", "start", "dev", "deploy"
 4. Check env files: envs/.env.production.example — what's needed?
 5. Check deployment history: git tag -l — any release tags?
 ```
@@ -54,16 +51,16 @@ priority: HIGH
 
 ```bash
 # 1. All tests pass
-pnpm test
+node scripts/awf/exec.mjs test --root .
 
 # 2. Security scan
-python .agents/skills/vulnerability-scanner/scripts/security_scan.py .
+python .agents/skills/audit/scripts/security_scan.py .
 
 # 3. Env parity check
 python scripts/maintenance/env_parity_check.py
 
-# 4. Build succeeds
-pnpm build
+# 4. Build succeeds (must be a real build, never a placeholder)
+node scripts/awf/exec.mjs build --root .
 
 # 5. No uncommitted changes
 git status --porcelain
@@ -101,7 +98,7 @@ Check your Dockerfile:
 | Topic                | Skill                                    |
 | -------------------- | ---------------------------------------- |
 | Server management    | `@[skills/server-management]`            |
-| Security pre-deploy  | `@[skills/vulnerability-scanner]`        |
+| Security pre-deploy  | `@[skills/audit]`                        |
 | System architecture  | `@[skills/system-design/reliability.md]` |
 | Performance baseline | `@[skills/performance-profiling]`        |
 

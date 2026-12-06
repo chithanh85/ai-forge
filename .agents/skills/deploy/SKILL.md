@@ -34,4 +34,3 @@ Also run `/audit` (`vbs-scan-security`) and confirm no CRITICAL findings remain.
 1. Tag release (`git tag v{version}`) and trigger CI/CD pipeline.
 2. Verify `/health` endpoint and critical flows (use Antigravity `browser` subagent or `/browser` for web UI smoke checks).
 3. Persist deploy result to `second-brain` and update `.planning/STATE.md`.
-4. Optional AFK notification via `teleport-bridge` if `../teleport/` exists.

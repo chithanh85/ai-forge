@@ -49,7 +49,7 @@ Rules:
 
 ### Phase 3: Split-Phase Plan Creation
 
-1. Break feature into bounded tasks (5–8 tasks per plan) with dependencies, complexity (`S`/`M`/`L`/`XL`), acceptance criteria, and test requirements.
+1. Break feature into bounded tasks (5–8 tasks per plan) with dependencies, complexity (`S`/`M`/`L`/`XL`), acceptance criteria, and test requirements (see [task-sizing.md](./references/task-sizing.md); split `XL` tasks into `S`/`M`).
 2. Create `docs/plans/active/{feature-slug}/index.md` containing the 5-part contract.
 3. Create phase files: `docs/plans/active/{feature-slug}/phase-XX-{phase-name}.md`.
 4. Write the active phase filename to `docs/plans/active/{feature-slug}/current-phase.txt`.

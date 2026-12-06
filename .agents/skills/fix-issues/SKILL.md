@@ -32,4 +32,3 @@ For each issue:
    ```
 5. Commit with `Fixes #<number>`, push branch, and open PR via `gh pr create --label "ai-auto-fix"`.
 6. Persist root cause and fix to `second-brain` (`remember` + `link`).
-7. Optional AFK notification via `teleport-bridge` if `../teleport/` exists.

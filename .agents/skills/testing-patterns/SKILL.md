@@ -1,14 +1,14 @@
 ---
 name: testing-patterns
-description: "Use when writing tests, fixing test failures, or setting up testing infrastructure. Checks existing test framework and patterns before advising."
-allowed-tools: Read, Write, Edit, Glob, Grep, RunCommand
-version: 2.0
-priority: HIGH
+description: >-
+  Use when writing tests, practicing TDD (Red-Green-Refactor), fixing test
+  failures, or setting up testing infrastructure. Checks existing test
+  framework and patterns before advising.
 ---
 
 # Testing Patterns — Trust Through Verification
 
-> **Untested code is broken code you haven't discovered yet.**
+> **Untested code is broken code you haven't discovered yet. The test is the specification.**
 
 ## When This Skill Activates
 
@@ -26,13 +26,48 @@ priority: HIGH
 
 ```
 1. Find test framework: grep for 'jest\|vitest\|mocha\|pytest\|playwright'
-2. Check package.json scripts: "test", "test:unit", "test:e2e", "test:coverage"
+2. Check .awf/manifest.json (`toolchain.commands`) and package.json scripts (`test`, `test:coverage`)
 3. Find existing tests: ls **/*.test.ts, **/*.spec.ts, **/*_test.py
 4. Check test config: jest.config.ts, vitest.config.ts, playwright.config.ts
 5. Check CI: .github/workflows/ → which test commands run in CI?
 ```
 
 > **NEVER write tests without knowing which framework and patterns the project already uses.**
+
+---
+
+## TDD Cycle & The Three Laws
+
+```
+🔴 RED → Write failing test (behavior, edge case, or error state)
+    ↓
+🟢 GREEN → Write minimal code to pass (YAGNI, no premature optimization)
+    ↓
+🔵 REFACTOR → Clean up duplication, naming, and structure while staying green
+    ↓
+   Repeat...
+```
+
+### The Three Laws of TDD
+
+1. Write production code only to make a failing test pass.
+2. Write only enough test to demonstrate failure.
+3. Write only enough code to make the test pass.
+
+| Phase        | Rules                                                               |
+| ------------ | ------------------------------------------------------------------- |
+| **RED**      | Test must fail first; name describes behavior; one behavior/test    |
+| **GREEN**    | Simplest implementation that passes; no speculative optimization    |
+| **REFACTOR** | Keep all tests green; make small incremental changes                |
+
+### When to Use TDD & Prioritization
+
+| Scenario      | TDD Value               | Test Priority | Focus       |
+| ------------- | ----------------------- | ------------- | ----------- |
+| New feature   | High                    | 1             | Happy path  |
+| Bug fix       | High (write test first) | 2             | Error cases |
+| Complex logic | High                    | 3             | Edge cases  |
+| Exploratory   | Low (spike, then TDD)   | 4             | Performance |
 
 ---
 
@@ -107,13 +142,12 @@ Code changed → Run tests
 
 ## 🔗 Cross-References
 
-| Topic                             | Skill                             |
-| --------------------------------- | --------------------------------- |
-| TDD workflow (Red-Green-Refactor) | `@[skills/tdd-workflow]`          |
-| E2E testing with Playwright       | `@[skills/webapp-testing]`        |
-| API testing                       | `@[skills/api-patterns]`          |
-| Database test setup               | `@[skills/database-design]`       |
-| Performance testing               | `@[skills/performance-profiling]` |
+| Topic                 | Skill                             |
+| --------------------- | --------------------------------- |
+| E2E testing           | `@[skills/webapp-testing]`        |
+| API testing           | `@[skills/api-patterns]`          |
+| Database test setup   | `@[skills/database-design]`       |
+| Performance testing   | `@[skills/performance-profiling]` |
 
 ---
 
@@ -123,11 +157,10 @@ Code changed → Run tests
 python .agents/skills/testing-patterns/scripts/test_runner.py .
 ```
 
-Or use project's native command:
+Or run the manifest-configured test command:
 
 ```bash
-pnpm test          # or npm test
-pnpm test:coverage # check coverage
+node scripts/awf/exec.mjs test --root .
 ```
 
 ---
@@ -147,6 +180,7 @@ it("should throw ValidationError when email is empty");
 
 | ❌ Don't                         | ✅ Do                                    |
 | -------------------------------- | ---------------------------------------- |
+| Skip the RED phase / test after  | Watch the test fail first, then code     |
 | Test implementation details      | Test behavior and outcomes               |
 | One giant test file              | One test file per module/service         |
 | No test database                 | Use test DB or in-memory (SQLite)        |

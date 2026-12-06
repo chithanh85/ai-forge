@@ -1,9 +1,6 @@
 ---
 name: api-patterns
 description: "Use when designing API endpoints, choosing API style, handling auth/errors, or reviewing API contracts. Reads existing routes before advising."
-allowed-tools: Read, Write, Edit, Glob, Grep, RunCommand
-version: 2.0
-priority: HIGH
 ---
 
 # API Patterns — Contract-First Design
@@ -102,7 +99,7 @@ For every new endpoint:
 
 | Topic                       | Skill                                    |
 | --------------------------- | ---------------------------------------- |
-| Auth security               | `@[skills/vulnerability-scanner]`        |
+| Auth security               | `@[skills/audit]`                        |
 | Rate limiting               | `@[skills/system-design/reliability.md]` |
 | Database queries behind API | `@[skills/database-design]`              |
 | API performance             | `@[skills/performance-profiling]`        |

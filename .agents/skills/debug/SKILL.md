@@ -34,7 +34,7 @@ description: >-
 ### Phase 2: Isolate (MRE & Bisection)
 
 1. Build a Minimal Reproducible Example (MRE) and a fast single-command check.
-2. Use `git bisect` for recent regressions.
+2. Use `git bisect` (or code bisection) for recent regressions; for silent failures, nondeterminism, `strace`, or verbose env flags (`DEBUG=*`, `RUST_LOG=trace`, `PYTHONFAULTHANDLER=1`), see [advanced-tactics.md](./references/advanced-tactics.md).
 3. **Escalation for hard bugs**: For elusive race conditions, deadlocks, memory corruption, or subtle algorithmic bugs (when available on paid plans), recommend or invoke Antigravity's native `/boost` deep reasoning pipeline.
 
 ### Phase 3: Fix & Verify

@@ -42,7 +42,7 @@ reports = await parallel(
     lambda chunk: agent(
         prompt=(
             "Audit these files using reasoning-first L1-L4 data-flow analysis from "
-            ".agents/skills/vbs-scan-security/SKILL.md and .agents/skills/vulnerability-scanner/SKILL.md. "
+            ".agents/skills/vbs-scan-security/SKILL.md, .agents/skills/audit/SKILL.md, and .agents/skills/audit/checklists.md. "
             f"Files:\n{chr(10).join(chunk)}\n\nReturn structured JSON via finish."
         ),
         schema=FINDING_SCHEMA,

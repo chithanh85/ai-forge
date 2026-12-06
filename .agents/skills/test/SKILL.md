@@ -12,12 +12,12 @@ description: >-
 ### Phase 1: Analysis + Recall
 
 1. Identify changed or untested code paths.
-2. Load `testing-patterns` and `tdd-workflow` skills (and `webapp-testing` for UI/E2E).
+2. Load `testing-patterns` (including TDD Red-Green-Refactor) and `webapp-testing` for UI/E2E.
 3. Recall past flaky test patterns from `second-brain` or `local_brain.py`.
 
 ### Phase 2: Test Authoring
 
-1. Delegate parallel test writing to `test-engineer` / `qa-automation-engineer` subagents when independent layers exist (unit, integration, E2E).
+1. Delegate parallel test writing to `test-engineer` subagents when independent layers exist (unit, integration, E2E).
 2. Follow Arrange-Act-Assert (AAA) and never relax existing test expectations to force a pass.
 3. For live web UI verification, delegate to Antigravity's built-in `browser` subagent (`invoke_subagent(TypeName="browser", ...)` or `/browser`) to verify rendering, console errors, network requests, and capture screenshots.
 

@@ -38,7 +38,7 @@ description: >-
 
 ### Phase 4: Split Implementation Plan
 
-1. Load `plan-writing` and `.agents/rules/rationalization-prevention.md`.
+1. Load `awf-plan` and `.agents/rules/rationalization-prevention.md`.
 2. Group User Stories into logical phases and write:
    - `docs/plans/active/{feature-slug}/index.md` (with 5-part AWF contract)
    - `docs/plans/active/{feature-slug}/phase-XX-{phase-name}.md`

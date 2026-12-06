@@ -64,9 +64,8 @@ description: >-
 4. Update `.planning/STATE.md` and persist lessons to `second-brain` (`remember` + `link`).
 5. When all phases of a plan are verified complete, move `docs/plans/active/{feature-slug}` to `docs/plans/completed/{feature-slug}`.
 
-### Phase 6: Next Steps & Optional Teleport
+### Phase 6: Next Steps
 
 - `/test` → Full verification & live browser E2E checks
 - `/audit` → Security scan (`vbs-scan-security`)
 - `/deploy` → Release & deployment checks
-- If `../teleport/scripts/send-telegram.mjs` exists and user requested AFK reporting, notify via `teleport-bridge`.
