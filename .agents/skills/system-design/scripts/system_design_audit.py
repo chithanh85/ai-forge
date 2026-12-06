@@ -217,13 +217,13 @@ class SystemDesignAudit:
 
     def check_architecture_doc(self):
         """Check for architecture documentation."""
-        arch_files = ['docs/ARCHITECTURE.md', 'ARCHITECTURE.md', 'CODEBASE_INDEX.md']
+        arch_files = ['docs/ARCHITECTURE.md', 'ARCHITECTURE.md']
         found = any((self.root / f).exists() for f in arch_files)
 
         if found:
             self.passes.append("✅ Architecture documentation exists")
         else:
-            self.errors.append("❌ No docs/ARCHITECTURE.md, ARCHITECTURE.md, or CODEBASE_INDEX.md — document your system design")
+            self.errors.append("❌ No docs/ARCHITECTURE.md or ARCHITECTURE.md — document your system design")
 
     def check_single_db(self):
         """Check if docker-compose has DB redundancy indicators."""

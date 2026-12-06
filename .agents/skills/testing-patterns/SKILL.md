@@ -54,11 +54,11 @@ description: >-
 2. Write only enough test to demonstrate failure.
 3. Write only enough code to make the test pass.
 
-| Phase        | Rules                                                               |
-| ------------ | ------------------------------------------------------------------- |
-| **RED**      | Test must fail first; name describes behavior; one behavior/test    |
-| **GREEN**    | Simplest implementation that passes; no speculative optimization    |
-| **REFACTOR** | Keep all tests green; make small incremental changes                |
+| Phase        | Rules                                                            |
+| ------------ | ---------------------------------------------------------------- |
+| **RED**      | Test must fail first; name describes behavior; one behavior/test |
+| **GREEN**    | Simplest implementation that passes; no speculative optimization |
+| **REFACTOR** | Keep all tests green; make small incremental changes             |
 
 ### When to Use TDD & Prioritization
 
@@ -142,12 +142,12 @@ Code changed → Run tests
 
 ## 🔗 Cross-References
 
-| Topic                 | Skill                             |
-| --------------------- | --------------------------------- |
-| E2E testing           | `@[skills/webapp-testing]`        |
-| API testing           | `@[skills/api-patterns]`          |
-| Database test setup   | `@[skills/database-design]`       |
-| Performance testing   | `@[skills/performance-profiling]` |
+| Topic               | Skill                             |
+| ------------------- | --------------------------------- |
+| E2E testing         | `@[skills/webapp-testing]`        |
+| API testing         | `@[skills/api-patterns]`          |
+| Database test setup | `@[skills/database-design]`       |
+| Performance testing | `@[skills/performance-profiling]` |
 
 ---
 

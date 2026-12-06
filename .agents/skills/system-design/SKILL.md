@@ -47,14 +47,14 @@ description: "Use when making architecture decisions, scaling analysis, technolo
 
 ### Step 1: Classify the Decision
 
-| Type              | Read These Project Files First                                  |
-| ----------------- | --------------------------------------------------------------- |
-| **Database**      | Current schema files, `@[skills/database-design]`               |
-| **API**           | Existing API routes, `@[skills/api-patterns]`                   |
-| **Caching**       | Current Redis/cache usage, env files                            |
-| **Messaging**     | Existing queue/event setup, docker-compose                      |
-| **Scaling**       | Deployment config, monitoring dashboards                        |
-| **Auth/Security** | Auth middleware, env secrets, `@[skills/audit]`               |
+| Type              | Read These Project Files First                    |
+| ----------------- | ------------------------------------------------- |
+| **Database**      | Current schema files, `@[skills/database-design]` |
+| **API**           | Existing API routes, `@[skills/api-patterns]`     |
+| **Caching**       | Current Redis/cache usage, env files              |
+| **Messaging**     | Existing queue/event setup, docker-compose        |
+| **Scaling**       | Deployment config, monitoring dashboards          |
+| **Auth/Security** | Auth middleware, env secrets, `@[skills/audit]`   |
 
 ### Step 2: Assess Current Scale
 

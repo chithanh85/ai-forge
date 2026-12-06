@@ -85,12 +85,12 @@ Use **RICE** when ranking competing initiatives across a roadmap:
 
 `RICE Score = (Reach × Impact × Confidence) / Effort`
 
-| Factor         | Question to Answer                              | Scale / Unit                   |
-| -------------- | ----------------------------------------------- | ------------------------------ |
-| **Reach**      | How many users/events affected per period?      | Numeric count per quarter/month |
-| **Impact**     | How strongly does it move the target outcome?   | 3 (Massive) → 0.25 (Minimal)   |
-| **Confidence** | How well-evidenced are Reach & Impact?          | 100% High / 80% Med / 50% Low  |
-| **Effort**     | Total cross-functional work required?           | Person-weeks / story points    |
+| Factor         | Question to Answer                            | Scale / Unit                    |
+| -------------- | --------------------------------------------- | ------------------------------- |
+| **Reach**      | How many users/events affected per period?    | Numeric count per quarter/month |
+| **Impact**     | How strongly does it move the target outcome? | 3 (Massive) → 0.25 (Minimal)    |
+| **Confidence** | How well-evidenced are Reach & Impact?        | 100% High / 80% Med / 50% Low   |
+| **Effort**     | Total cross-functional work required?         | Person-weeks / story points     |
 
 Order dependencies explicitly alongside RICE scores so foundational prerequisites ship before dependent features.
 

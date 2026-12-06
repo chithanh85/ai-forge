@@ -30,10 +30,10 @@ Each task inside `phase-XX-*.md` should define:
 - [ ] Dependencies are ordered cleanly with explicit Out of Scope and Risks sections
 - [ ] Total effort is realistic (target 5-8 bounded tasks across phases)
 
-| ❌ Don't                          | ✅ Do                              |
-| --------------------------------- | ---------------------------------- |
-| Plan without reading STATE.md     | Always check current state first   |
-| Tasks without acceptance criteria | Every task must be verifiable      |
-| One giant XL task                 | Split into bounded S/M tasks       |
-| Plan without clarifying unknowns  | Use `/grill-me` or `ask_question`  |
-| Over-plan a trivial 1-file fix    | Keep tiny fixes compact            |
+| ❌ Don't                          | ✅ Do                             |
+| --------------------------------- | --------------------------------- |
+| Plan without reading STATE.md     | Always check current state first  |
+| Tasks without acceptance criteria | Every task must be verifiable     |
+| One giant XL task                 | Split into bounded S/M tasks      |
+| Plan without clarifying unknowns  | Use `/grill-me` or `ask_question` |
+| Over-plan a trivial 1-file fix    | Keep tiny fixes compact           |

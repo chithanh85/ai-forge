@@ -210,7 +210,7 @@ Main agent context: ~30-60K tokens (orchestration + aggregate). Sub-agent contex
 
 | Scenario                                                       | Handling                                                                                                                      |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Chunk có 1 file rất lớn (>5000 dòng)                           | Sub-agent tìm bằng `run_command` (`rg`) trước → dùng `read_file` (`StartLine`/`EndLine`) đọc targeted sections. OK.             |
+| Chunk có 1 file rất lớn (>5000 dòng)                           | Sub-agent tìm bằng `run_command` (`rg`) trước → dùng `read_file` (`StartLine`/`EndLine`) đọc targeted sections. OK.           |
 | 2 chunks cùng tìm thấy lỗi trong file giống nhau (file ở biên) | Dedup ở Step L6                                                                                                               |
 | Sub-agent output JSON thay vì markdown                         | Re-spawn với prompt nhấn mạnh format                                                                                          |
 | Generated code chiếm cả 1 chunk                                | Sub-agent flag tự "this chunk is mostly generated, low priority". Main agent giảm severity các finding trong chunk này 1 cấp. |

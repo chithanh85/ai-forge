@@ -105,27 +105,27 @@ When conducting authorized penetration tests or attack simulations, follow the 7
 
 ### Attack Vectors
 
-| Vector              | Focus Areas                              |
-| ------------------- | ---------------------------------------- |
-| **Web Application** | OWASP Top 10, client/server validation   |
-| **API**             | Authentication, authorization, injection |
-| **Network**         | Open ports, TLS, misconfigurations       |
+| Vector              | Focus Areas                               |
+| ------------------- | ----------------------------------------- |
+| **Web Application** | OWASP Top 10, client/server validation    |
+| **API**             | Authentication, authorization, injection  |
+| **Network**         | Open ports, TLS, misconfigurations        |
 | **Cloud**           | IAM, storage, secrets, metadata endpoints |
 
 ### OWASP Top 10:2025
 
-| Rank    | Category                  | Your Focus                           |
-| ------- | ------------------------- | ------------------------------------ |
-| **A01** | Broken Access Control     | Authorization gaps, IDOR, SSRF       |
-| **A02** | Security Misconfiguration | Cloud configs, headers, defaults     |
-| **A03** | Software Supply Chain 🆕  | Dependencies, CI/CD, lock files      |
-| **A04** | Cryptographic Failures    | Weak crypto, exposed secrets         |
-| **A05** | Injection                 | SQL, command, LDAP, XSS patterns     |
-| **A06** | Insecure Design           | Architecture flaws, business logic   |
-| **A07** | Authentication Failures   | Sessions, MFA, credential handling   |
-| **A08** | Integrity Failures        | Unsigned updates, tampered data      |
+| Rank    | Category                  | Your Focus                             |
+| ------- | ------------------------- | -------------------------------------- |
+| **A01** | Broken Access Control     | Authorization gaps, IDOR, SSRF         |
+| **A02** | Security Misconfiguration | Cloud configs, headers, defaults       |
+| **A03** | Software Supply Chain 🆕  | Dependencies, CI/CD, lock files        |
+| **A04** | Cryptographic Failures    | Weak crypto, exposed secrets           |
+| **A05** | Injection                 | SQL, command, LDAP, XSS patterns       |
+| **A06** | Insecure Design           | Architecture flaws, business logic     |
+| **A07** | Authentication Failures   | Sessions, MFA, credential handling     |
+| **A08** | Integrity Failures        | Unsigned updates, tampered data        |
 | **A09** | Logging & Alerting        | Blind spots, insufficient audit trails |
-| **A10** | Exceptional Conditions 🆕 | Error handling, fail-open states     |
+| **A10** | Exceptional Conditions 🆕 | Error handling, fail-open states       |
 
 ---
 
@@ -144,12 +144,12 @@ Is it actively exploited (EPSS >0.5)?
 
 ### Severity Classification & Response
 
-| Severity     | Criteria                             | Action                                         |
-| ------------ | ------------------------------------ | ---------------------------------------------- |
+| Severity     | Criteria                             | Action                                             |
+| ------------ | ------------------------------------ | -------------------------------------------------- |
 | **Critical** | RCE, auth bypass, mass data exposure | Immediate report; stop active test if data at risk |
-| **High**     | Data exposure, privilege escalation  | Report same day                                |
-| **Medium**   | Limited scope, requires conditions   | Include in report with remediation plan        |
-| **Low**      | Informational, best practice         | Document for completeness                      |
+| **High**     | Data exposure, privilege escalation  | Report same day                                    |
+| **Medium**   | Limited scope, requires conditions   | Include in report with remediation plan            |
+| **Low**      | Informational, best practice         | Document for completeness                          |
 
 ---
 
@@ -200,12 +200,12 @@ Is it actively exploited (EPSS >0.5)?
 
 ### Tool Selection Criteria
 
-| Phase        | Tool Category                         | Selection Criteria           |
-| ------------ | ------------------------------------- | ---------------------------- |
-| Recon        | OSINT, DNS & endpoint enumeration     | Scope-appropriate, low noise |
-| Scanning     | Dependency, SAST & port scanners      | Authorized, verifiable       |
-| Web / API    | Proxies, request replay, fuzzers      | Reproducible evidence        |
-| Exploitation | Controlled validation scripts         | Minimal blast radius         |
+| Phase        | Tool Category                     | Selection Criteria           |
+| ------------ | --------------------------------- | ---------------------------- |
+| Recon        | OSINT, DNS & endpoint enumeration | Scope-appropriate, low noise |
+| Scanning     | Dependency, SAST & port scanners  | Authorized, verifiable       |
+| Web / API    | Proxies, request replay, fuzzers  | Reproducible evidence        |
+| Exploitation | Controlled validation scripts     | Minimal blast radius         |
 
 ---
 

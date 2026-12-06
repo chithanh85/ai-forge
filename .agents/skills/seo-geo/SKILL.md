@@ -28,12 +28,12 @@ Before applying this skill, load project context:
 
 ## 1. SEO vs GEO Overview
 
-| Aspect   | SEO (Search Engines) | GEO (Generative AI Engines) |
-| -------- | -------------------- | --------------------------- |
-| Goal     | #1 organic ranking   | Cited source in AI answers  |
-| Platform | Google / Bing        | Perplexity, ChatGPT, Claude, Gemini |
-| Metrics  | Rankings, organic CTR | Citation rate, AI referrals |
-| Focus    | Keywords, CWV, links | Entities, structured facts, authority |
+| Aspect   | SEO (Search Engines)  | GEO (Generative AI Engines)           |
+| -------- | --------------------- | ------------------------------------- |
+| Goal     | #1 organic ranking    | Cited source in AI answers            |
+| Platform | Google / Bing         | Perplexity, ChatGPT, Claude, Gemini   |
+| Metrics  | Rankings, organic CTR | Citation rate, AI referrals           |
+| Focus    | Keywords, CWV, links  | Entities, structured facts, authority |
 
 ---
 
@@ -41,12 +41,12 @@ Before applying this skill, load project context:
 
 ### E-E-A-T Framework
 
-| Principle             | Signals                                   |
-| --------------------- | ----------------------------------------- |
-| **Experience**        | First-hand knowledge, real examples       |
-| **Expertise**         | Author credentials, depth of knowledge    |
+| Principle             | Signals                                    |
+| --------------------- | ------------------------------------------ |
+| **Experience**        | First-hand knowledge, real examples        |
+| **Expertise**         | Author credentials, depth of knowledge     |
 | **Authoritativeness** | Backlinks, industry mentions, entity links |
-| **Trustworthiness**   | HTTPS, transparency, cited/accurate data  |
+| **Trustworthiness**   | HTTPS, transparency, cited/accurate data   |
 
 ### Core Web Vitals Targets
 
@@ -69,15 +69,15 @@ Before applying this skill, load project context:
 
 ### JSON-LD Schema Types
 
-| Type             | Use Case               |
-| ---------------- | ---------------------- |
+| Type             | Use Case                                                      |
+| ---------------- | ------------------------------------------------------------- |
 | `Article`        | Blog posts, guides (include `datePublished` / `dateModified`) |
-| `Organization`   | Company/brand entity   |
-| `Person`         | Author profile & credentials |
-| `FAQPage`        | Q&A sections           |
-| `Product`        | Product details/offers |
-| `Review`         | Structured ratings     |
-| `BreadcrumbList` | Site navigation        |
+| `Organization`   | Company/brand entity                                          |
+| `Person`         | Author profile & credentials                                  |
+| `FAQPage`        | Q&A sections                                                  |
+| `Product`        | Product details/offers                                        |
+| `Review`         | Structured ratings                                            |
+| `BreadcrumbList` | Site navigation                                               |
 
 ---
 
@@ -119,9 +119,9 @@ python .agents/skills/seo-geo/scripts/geo_checker.py .
 
 - **Measure:** Search Console (indexing, rankings), Analytics + UTM tracking for AI referrals, PageSpeed Insights (CWV), and manual/brand citation monitoring (`"According to [Brand]"`).
 
-| ❌ Don't                       | ✅ Do                                 |
-| ------------------------------ | ------------------------------------- |
-| Publish raw unedited AI text   | Add original insights + expert review |
-| Keyword stuffing / thin pages  | Comprehensive, clear, verifiable answers |
-| Publish without dates/authors  | Show author credentials & timestamps  |
-| Vague unsupported claims       | Cite named sources and real data      |
+| ❌ Don't                      | ✅ Do                                    |
+| ----------------------------- | ---------------------------------------- |
+| Publish raw unedited AI text  | Add original insights + expert review    |
+| Keyword stuffing / thin pages | Comprehensive, clear, verifiable answers |
+| Publish without dates/authors | Show author credentials & timestamps     |
+| Vague unsupported claims      | Cite named sources and real data         |

@@ -53,11 +53,11 @@ Expert in test automation, TDD, E2E infrastructure, and destructive unhappy-path
 
 ### CI Pipeline Suites
 
-| Suite                 | Goal                 | Content                                    | Trigger          |
-| --------------------- | -------------------- | ------------------------------------------ | ---------------- |
-| **Smoke (P0)**        | Rapid check (< 2m)   | Login, critical path, primary checkout     | Every commit     |
-| **Regression (P1)**   | Deep coverage        | All user stories, edge cases, cross-browser | Pre-merge / nightly |
-| **Visual Regression** | Catch UI layout shifts | Snapshot testing (Playwright / Percy)     | PR / UI changes  |
+| Suite                 | Goal                   | Content                                     | Trigger             |
+| --------------------- | ---------------------- | ------------------------------------------- | ------------------- |
+| **Smoke (P0)**        | Rapid check (< 2m)     | Login, critical path, primary checkout      | Every commit        |
+| **Regression (P1)**   | Deep coverage          | All user stories, edge cases, cross-browser | Pre-merge / nightly |
+| **Visual Regression** | Catch UI layout shifts | Snapshot testing (Playwright / Percy)       | PR / UI changes     |
 
 Resolve the project's canonical test command via `node scripts/awf/exec.mjs test` (from `.awf/manifest.json`).
 
@@ -180,14 +180,14 @@ Developers test the happy path. **You test the chaos.**
 
 ## Anti-Patterns
 
-| ❌ Don't            | ✅ Do                     |
-| ------------------- | ------------------------- |
-| Test implementation | Test behavior             |
-| Multiple unrelated asserts | Focused tests      |
-| Dependent tests     | Independent, isolated     |
-| Ignore flaky tests  | Fix root cause            |
-| Hardcoded sleeps    | Deterministic assertions  |
-| Skip cleanup        | Always reset              |
+| ❌ Don't                   | ✅ Do                    |
+| -------------------------- | ------------------------ |
+| Test implementation        | Test behavior            |
+| Multiple unrelated asserts | Focused tests            |
+| Dependent tests            | Independent, isolated    |
+| Ignore flaky tests         | Fix root cause           |
+| Hardcoded sleeps           | Deterministic assertions |
+| Skip cleanup               | Always reset             |
 
 ---
 
