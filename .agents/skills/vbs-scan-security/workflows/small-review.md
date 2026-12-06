@@ -26,7 +26,7 @@ Inline scan workflow cho repo nhỏ-vừa (≤20 main-lang files VÀ ≤30 total
    skill/rules/generic/21-command-injection.md
    ```
 
-   Đọc TẤT CẢ 21 file bằng Read tool.
+   Đọc TẤT CẢ 21 file bằng `read_file`.
 
 2. **Specialized overlay (nếu `$OVERLAY_AVAILABLE`):**
 
@@ -43,12 +43,12 @@ Cho mỗi file trong `$FILES`:
 1. **Skip nếu không applicable**:
    - File binary (image, font, archive) → skip
    - File generated (vd: `*.pb.go`, `*_pb2.py`, `dist/*`) → skip với note
-   - File >5000 dòng → đọc nhưng có thể dùng search-then-read pattern (Grep tìm pattern, Read context xung quanh)
+   - File >5000 dòng → đọc nhưng có thể dùng search-then-read pattern (`run_command` với `rg` tìm pattern, `read_file` với `StartLine`/`EndLine` đọc context xung quanh)
 
 2. **Với mỗi rule applicable**:
    - Đọc `Search patterns` của rule (chỉ là gợi ý, không chạy literal)
-   - Dùng **Grep tool** để tìm patterns trong file
-   - Với mỗi match, **Read tool** để xem full function/context
+   - Dùng **`run_command` (`rg`)** để tìm patterns trong file
+   - Với mỗi match, dùng **`read_file`** để xem full function/context
    - Áp dụng **L1-L4 data flow analysis** (xem [`../references/data-flow-classification.md`](../references/data-flow-classification.md))
    - Quyết định: vulnerability thật hay false positive?
 
@@ -118,8 +118,8 @@ Nguồn cho `why_dangerous` + `attack_scenario`: nội dung rule file (section "
 
 ### Step S7 — Output + Save (v0.3+)
 
-1. **Print toàn bộ report ra stdout** (Claude Code hiển thị cho user)
-2. **Save same content to file** dùng Write tool:
+1. **Trả về toàn bộ report** trong phản hồi cho user
+2. **Save same content to file** dùng `write_file`:
    - Path: `vbsec-reports/scan-<TIMESTAMP>.md` (đã prepare ở SKILL.md Step 0)
    - Nội dung IDENTICAL với stdout
 3. **Print save notification** ra stdout (sau report, trước JSON):
@@ -137,15 +137,15 @@ LƯU Ý: i18n key `msg_report_saved` và `msg_gitignore_warning_*` đã có tron
 
 - **Đọc rule files 1 lần**, giữ trong context xuyên suốt
 - **Không read file 2 lần** trong cùng scan — nếu đã đọc 1 file vì rule X, dùng lại context khi check rule Y
-- **Grep trước, Read sau**: tìm hot spots bằng Grep (rẻ), chỉ Read khi cần verify
+- **Grep (`rg`) trước, `read_file` sau**: tìm hot spots bằng `run_command` (`rg`), chỉ `read_file` khi cần verify
 - **Skip aggressive**: file đã đọc và không có pattern khả nghi → mark "scanned" và move on
-- **Batch tools**: Grep 1 lần cho nhiều patterns nếu tool hỗ trợ (vd: regex alternation)
+- **Batch tools**: `rg` 1 lần cho nhiều patterns nếu regex alternation hỗ trợ
 
 ## Performance target
 
 Repo SMALL điển hình (10-30 files):
 
-- Tool calls: 30-80 (Grep + Read combined)
+- Tool calls: 30-80 (`run_command`/`rg` + `read_file` combined)
 - Time: 30-60 giây
 - Context burn: ~30-50K tokens
 

@@ -1,7 +1,6 @@
 ---
 name: server-management
 description: Server management principles and decision-making. Process management, monitoring strategy, and scaling decisions. Teaches thinking, not commands.
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
 # Server Management
@@ -12,7 +11,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 
 Before applying this skill, load project context:
 
-1. Read `ARCHITECTURE.md` or `CODEBASE_INDEX.md` — understand current system
+1. Read `docs/ARCHITECTURE.md` and `.awf/manifest.json` — understand current system
 2. Check related existing code — `grep` for patterns this skill covers
 3. Read `.planning/STATE.md` — understand current project phase
 4. `recall()` from Second Brain — past lessons in this domain

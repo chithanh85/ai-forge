@@ -1,6 +1,6 @@
 # Sub-Agent Prompts (LARGE mode)
 
-Templates cho prompt khi main orchestrator delegate quét 1 chunk cho sub-agent. Sub-agent loại `general-purpose` (built-in Claude Code) — KHÔNG yêu cầu custom agent.
+Templates cho prompt khi main orchestrator delegate quét 1 chunk cho sub-agent qua Antigravity `invoke_subagent` (`Workspace="inherit"`) hoặc `run_workflow` (`.agents/skills/audit/workflows/security_fanout.py` dùng `security-auditor`).
 
 ## Nguyên tắc
 
@@ -198,16 +198,22 @@ Do NOT write the full Vietnamese/English verbose blocks yourself — main agent 
 Reply with the single line: `FINDINGS_WRITTEN: .vbsec-tmp/findings-{chunk_slug}.md`
 ```
 
-## Template gọi sub-agent
+## Template gọi sub-agent (Antigravity-native)
 
-Main agent dùng tool `Agent` (subagent_type: `general-purpose`) với prompt trên. Mỗi chunk = 1 lần spawn. Có thể spawn song song nhiều chunks trong 1 message (multiple Agent tool calls).
+Main agent ưu tiên `run_workflow` (`.agents/skills/audit/workflows/security_fanout.py`), hoặc gọi `invoke_subagent` với `Workspace="inherit"` cho từng chunk (có thể gọi song song nhiều chunks trong 1 turn; không poll):
 
-```
-Agent({
-  subagent_type: "general-purpose",
-  description: "vbsec scan chunk: api/handlers",
-  prompt: <template ở trên, đã fill placeholders>
-})
+```text
+run_workflow(
+  ScriptPath=".agents/skills/audit/workflows/security_fanout.py",
+  Args={"chunk_size": 15},
+  Description="Parallel security audit fan-out"
+)
+
+# Hoặc chunked markdown scan qua invoke_subagent:
+invoke_subagent(
+  Workspace="inherit",
+  Prompt=<template ở trên, đã fill placeholders>
+)
 ```
 
 ## Aggregate workflow (main agent)

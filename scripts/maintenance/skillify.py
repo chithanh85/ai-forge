@@ -11,8 +11,8 @@ from pathlib import Path
 SKILL_DIR = Path(".agents/skills")
 ALREADY_DYNAMIC = {
     "system-design", "database-design", "api-patterns",
-    "testing-patterns", "vulnerability-scanner",
-    "deployment-procedures", "brainstorm", "plan-writing",
+    "testing-patterns", "audit",
+    "deployment-procedures", "brainstorm", "awf-plan",
 }
 
 CONTEXT_BLOCK = """
@@ -21,7 +21,7 @@ CONTEXT_BLOCK = """
 ## 🔴 MANDATORY: Context Loading (Auto-injected)
 
 Before applying this skill, load project context:
-1. Read `ARCHITECTURE.md` or `CODEBASE_INDEX.md` — understand current system
+1. Read `docs/ARCHITECTURE.md` and `.awf/manifest.json` — understand current system
 2. Check related existing code — `grep` for patterns this skill covers
 3. Read `.planning/STATE.md` — understand current project phase
 4. `recall()` from Second Brain — past lessons in this domain

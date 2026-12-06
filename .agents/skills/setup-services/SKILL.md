@@ -2,7 +2,7 @@
 name: setup-services
 description: >-
   Bootstraps GitHub repository, CI secrets, self-hosted runner, and optional
-  Cloudflare Second Brain Worker via CLI (gh/wrangler) or Antigravity browser
+  Second Brain integration via CLI (gh/wrangler) or Antigravity browser
   subagent.
 ---
 
@@ -20,10 +20,10 @@ description: >-
 - **CLI**: `gh repo create {project-name} --private --source=. --push`, `gh workflow enable`, and `gh secret set <NAME>` for secrets listed in `.github/workflows/`.
 - **Browser fallback**: Use `invoke_subagent(TypeName="browser", ...)` (or `/browser`) to navigate to GitHub repo creation / Settings → Secrets → Actions. Never read or echo secret values in chat.
 
-### Phase 3: Optional Self-Hosted Runner & Second Brain Worker
+### Phase 3: Optional Self-Hosted Runner & Second Brain Integration
 
 - **Self-hosted runner**: Guide user to run `scripts/deploy/install-github-runner.sh` with registration token.
-- **Second Brain Worker** (optional): Deploy from `second-brain/` via `npx wrangler deploy`, create D1 database, bind `AUTH_TOKEN` and `AI_API_KEY`.
+- **Second Brain** (optional): `second-brain/` only documents the integration boundary (no Worker source ships in this template — see `second-brain/README.md`). Enable via `node scripts/awf/configure.mjs --root . --integration second_brain=true` and point your Streamable HTTP MCP config to an external server, or use `.agents/skills/auto-memory/scripts/local_brain.py`.
 
 ### Phase 4: Verify & Remember
 

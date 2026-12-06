@@ -1,7 +1,6 @@
 ---
 name: nodejs-best-practices
 description: Node.js development principles and decision-making. Framework selection, async patterns, security, and architecture. Teaches thinking, not copying.
-allowed-tools: Read, Write, Edit, Glob, Grep
 ---
 
 # Node.js Best Practices
@@ -12,7 +11,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep
 
 Before applying this skill, load project context:
 
-1. Read `ARCHITECTURE.md` or `CODEBASE_INDEX.md` — understand current system
+1. Read `docs/ARCHITECTURE.md` and `.awf/manifest.json` — understand current system
 2. Check related existing code — `grep` for patterns this skill covers
 3. Read `.planning/STATE.md` — understand current project phase
 4. `recall()` from Second Brain — past lessons in this domain

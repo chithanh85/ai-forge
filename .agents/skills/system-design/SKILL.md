@@ -1,9 +1,6 @@
 ---
 name: system-design
-description: "Use when making architecture decisions, scaling analysis, technology selection, or designing new systems/features. Connects to project context via ARCHITECTURE.md, database schemas, and deployment config. Triggers automatically when task involves infrastructure, scaling, data flow, or system boundaries."
-allowed-tools: Read, Write, Edit, Glob, Grep, RunCommand
-version: 2.0
-priority: HIGH
+description: "Use when making architecture decisions, scaling analysis, technology selection, or designing new systems/features. Connects to project context via docs/ARCHITECTURE.md, database schemas, and deployment config. Triggers automatically when task involves infrastructure, scaling, data flow, or system boundaries."
 ---
 
 # System Design — Contextual Decision Framework
@@ -30,7 +27,7 @@ priority: HIGH
 **Before giving ANY system design advice, load project context:**
 
 ```
-1. Read ARCHITECTURE.md (or CODEBASE_INDEX.md if exists)
+1. Read `docs/ARCHITECTURE.md` and `.awf/manifest.json`
    → Understand current system boundaries, tech stack, deployment
 2. Read docs/wiki-index.md
    → Check if similar decisions were already made
@@ -57,7 +54,7 @@ priority: HIGH
 | **Caching**       | Current Redis/cache usage, env files                            |
 | **Messaging**     | Existing queue/event setup, docker-compose                      |
 | **Scaling**       | Deployment config, monitoring dashboards                        |
-| **Auth/Security** | Auth middleware, env secrets, `@[skills/vulnerability-scanner]` |
+| **Auth/Security** | Auth middleware, env secrets, `@[skills/audit]`               |
 
 ### Step 2: Assess Current Scale
 
@@ -92,7 +89,7 @@ Questions to answer FROM the project:
 | Database schema | `@[skills/database-design]`       | UUID, indexing, N+1 prevention rules |
 | API contract    | `@[skills/api-patterns]`          | REST/GraphQL/tRPC, versioning        |
 | Deployment      | `@[skills/deployment-procedures]` | Docker, CI/CD, rollback              |
-| Security/Auth   | `@[skills/vulnerability-scanner]` | OWASP, secrets, TLS                  |
+| Security/Auth   | `@[skills/audit]`                 | OWASP, secrets, TLS                  |
 | Performance     | `@[skills/performance-profiling]` | Measure before optimize              |
 | Server infra    | `@[skills/server-management]`     | Process management, monitoring       |
 
@@ -144,7 +141,7 @@ When making a system design decision, ALWAYS document as ADR:
 **Status:** Proposed | Accepted | Deprecated
 **Date:** {date}
 **Context:** {What problem are we solving? Link to project files.}
-**Current State:** {What does ARCHITECTURE.md say about this area?}
+**Current State:** {What does `docs/ARCHITECTURE.md` say about this area?}
 **Options Considered:**
 
 1. {Option A} — Pros: ... | Cons: ... | Fits project because: ...
@@ -163,7 +160,7 @@ When making a system design decision, ALWAYS document as ADR:
 
 | ❌ Don't                                  | ✅ Do                                          |
 | ----------------------------------------- | ---------------------------------------------- |
-| Dump theory without project context       | Read ARCHITECTURE.md first, then advise        |
+| Dump theory without project context       | Read `docs/ARCHITECTURE.md` first, then advise |
 | Recommend microservices for a solo dev    | Match pattern to team size and scale           |
 | Copy patterns from case studies blindly   | Adapt patterns to current project constraints  |
 | Ignore what's already built               | Build on existing architecture, don't rebuild  |

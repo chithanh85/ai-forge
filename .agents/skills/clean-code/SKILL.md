@@ -1,9 +1,6 @@
 ---
 name: clean-code
 description: Pragmatic coding standards - concise, direct, no over-engineering, no unnecessary comments
-allowed-tools: Read, Write, Edit
-version: 2.0
-priority: CRITICAL
 ---
 
 # Clean Code - Pragmatic AI Coding Standards
@@ -14,7 +11,7 @@ priority: CRITICAL
 
 Before applying this skill, load project context:
 
-1. Read `ARCHITECTURE.md` or `CODEBASE_INDEX.md` — understand current system
+1. Read `docs/ARCHITECTURE.md` and `.awf/manifest.json` — understand current system
 2. Check related existing code — `grep` for patterns this skill covers
 3. Read `.planning/STATE.md` — understand current project phase
 4. `recall()` from Second Brain — past lessons in this domain
@@ -183,9 +180,9 @@ File to edit: UserService.ts
 | **backend-specialist**    | API Validator   | `python .agents/skills/api-patterns/scripts/api_validator.py .`                 |
 | **mobile-developer**      | Mobile Audit    | `python .agents/scripts/qa/mobile_audit.py .`                                   |
 | **database-architect**    | Schema Validate | `python .agents/skills/database-design/scripts/schema_validator.py .`           |
-| **security-auditor**      | Security Scan   | `python .agents/skills/vulnerability-scanner/scripts/security_scan.py .`        |
-| **seo-specialist**        | SEO Check       | `python .agents/skills/seo-fundamentals/scripts/seo_checker.py .`               |
-| **seo-specialist**        | GEO Check       | `python .agents/skills/geo-fundamentals/scripts/geo_checker.py .`               |
+| **security-auditor**      | Security Scan   | `python .agents/skills/audit/scripts/security_scan.py .`                        |
+| **seo-specialist**        | SEO Check       | `python .agents/skills/seo-geo/scripts/seo_checker.py .`                        |
+| **seo-specialist**        | GEO Check       | `python .agents/skills/seo-geo/scripts/geo_checker.py .`                        |
 | **performance-optimizer** | Lighthouse      | `python .agents/skills/performance-profiling/scripts/lighthouse_audit.py <url>` |
 | **test-engineer**         | Test Runner     | `python .agents/skills/testing-patterns/scripts/test_runner.py .`               |
 | **test-engineer**         | Playwright      | `python .agents/skills/webapp-testing/scripts/playwright_runner.py <url>`       |

@@ -36,33 +36,35 @@ chunks = [
 
 `slug` = `name` với `/` thay `-`, dùng cho file output.
 
-### Step L3 — Create progress tasks (TodoWrite)
+### Step L3 — Track progress (`update_steps` & `.vbsec-tmp/progress.json`)
 
-Cho mỗi chunk, TodoWrite 1 task:
+Ghi trạng thái các chunks vào `.vbsec-tmp/progress.json` và cập nhật `update_steps`:
 
-```
+```json
 {
-  "content": "Scan chunk: <chunk.name> (<count> files)",
-  "activeForm": "Scanning chunk: <chunk.name>",
-  "status": "pending"
+  "chunks": {
+    "<chunk-slug>": { "name": "<chunk.name>", "count": 12, "status": "pending" }
+  }
 }
 ```
 
-Lý do: nếu session bị interrupt, user re-run `/vbs-scan-security` → main agent thấy TodoWrite có pending tasks → resume từ chunk chưa scan.
+Lý do: nếu session bị interrupt, user re-run `/vbs-scan-security` → main agent đọc `.vbsec-tmp/progress.json` và kiểm tra các `.vbsec-tmp/findings-*.md` đã tồn tại → resume từ chunk chưa scan.
 
 ### Step L4 — Spawn sub-agents
 
 Đọc [`../references/sub-agent-prompts.md`](../references/sub-agent-prompts.md) để biết template prompt.
 
-**Spawn parallel (tối đa 3 sub-agents cùng lúc)** — call Agent tool nhiều lần trong 1 message:
+**Cách 1 (Khuyến nghị — Antigravity Dynamic Workflow):** Chạy `run_workflow` với `.agents/skills/audit/workflows/security_fanout.py` để fan-out song song qua `security-auditor` (`workspace="inherit"`) và tổng hợp JSON có schema.
 
-```
-Agent(subagent_type="general-purpose", description="vbsec scan chunk: api/handlers", prompt=<filled template>)
-Agent(subagent_type="general-purpose", description="vbsec scan chunk: frontend/components", prompt=<filled template>)
-Agent(subagent_type="general-purpose", description="vbsec scan chunk: shared/utils", prompt=<filled template>)
+**Cách 2 (Chunked Markdown via `invoke_subagent`, tối đa 3 sub-agents cùng lúc):** Gọi `invoke_subagent` với `Workspace="inherit"` trong cùng một turn (không poll — hệ thống tự wakeup khi sub-agent trả lời):
+
+```text
+invoke_subagent(Workspace="inherit", Prompt=<filled template for api/handlers>)
+invoke_subagent(Workspace="inherit", Prompt=<filled template for frontend/components>)
+invoke_subagent(Workspace="inherit", Prompt=<filled template for shared/utils>)
 ```
 
-Đợi 3 sub-agents return, update TodoWrite (in_progress → completed), spawn batch tiếp theo.
+Khi các sub-agents hoàn tất, cập nhật `.vbsec-tmp/progress.json` và `update_steps` (`in_progress` → `done`), rồi chạy batch tiếp theo.
 
 **Lưu ý quan trọng:**
 
@@ -80,7 +82,7 @@ Khi sub-agent return mà:
 
 → **Re-spawn 1 lần** với prompt nhấn mạnh format. Nếu vẫn fail:
 
-- Mark TodoWrite task = `failed: <chunk_name>`
+- Cập nhật `.vbsec-tmp/progress.json` và `update_steps`: đánh dấu chunk `failed: <chunk_name>`
 - Continue với chunks khác
 - Note trong final report: `"Chunk <name> failed to scan — manual review recommended"`
 
@@ -138,7 +140,7 @@ Thêm 1 dòng vào header nếu có chunk failed:
 
 **Main agent generates verbose content (non-tech friendly):**
 
-Sub-agents returned compact findings (file, line, rule_id, severity, issue, fix, context). Main agent KHÔNG cần sub-agent trả về verbose content (sub-agent prompt giữ lean). Khi render, main agent paraphrase từ rule file content (đã Read trong Step L1):
+Sub-agents returned compact findings (file, line, rule_id, severity, issue, fix, context). Main agent KHÔNG cần sub-agent trả về verbose content (sub-agent prompt giữ lean). Khi render, main agent paraphrase từ rule file content (đã đọc bằng `read_file` trong Step L1):
 
 - `why_dangerous` → từ section "Intent" + "Examples CRITICAL" của rule
 - `attack_scenario` → kịch bản thực tế dựa trên rule's pattern + sub-agent's `context`
@@ -150,7 +152,7 @@ Khi translate sang `$LANG=vi`: dịch text, giữ code English. Khi `lang=en`: d
 ### Step L8.5 — Save report to file (v0.3+)
 
 1. Render full report (theo Step L8 logic)
-2. **Save** dùng Write tool:
+2. **Save** dùng `write_file`:
    - Path: `vbsec-reports/scan-<TIMESTAMP>.md` (đã prepare ở SKILL.md Step 0)
    - Nội dung IDENTICAL với stdout
 3. **Print stdout** sau report:
@@ -181,18 +183,18 @@ rm -rf .vbsec-tmp    # cleanup sub-agent temp files (luôn xóa)
 
 **Quan trọng (v0.3+):** Chỉ xóa `.vbsec-tmp/` (chứa raw findings từ sub-agents). KHÔNG được xóa `vbsec-reports/` — đó là output user cần re-read/share.
 
-Update TodoWrite: mark tất cả tasks `completed`.
+Cập nhật `.vbsec-tmp/progress.json` và `update_steps`: mark tất cả tasks `done`.
 
 ## Resume protocol
 
-Nếu user re-run `/vbs-scan-security` trong khi có TodoWrite pending từ lần trước:
+Nếu user re-run `/vbs-scan-security` trong khi có `.vbsec-tmp/progress.json` hoặc chunks chưa xong từ lần trước:
 
-1. Đọc TodoWrite — xác định chunks `pending` / `in_progress`
-2. Đọc `.vbsec-tmp/` — chunks nào đã có `findings-*.md` thì coi như đã scan
+1. Đọc `.vbsec-tmp/progress.json` — xác định chunks `pending` / `in_progress`
+2. Đọc `.vbsec-tmp/` — chunks nào đã có `findings-*.md` hợp lệ thì coi như đã scan
 3. Chỉ spawn sub-agent cho chunks chưa có findings file
 4. Aggregate như bình thường (Step L6)
 
-Nếu user muốn re-scan từ đầu: dùng arg `/vbs-scan-security ... --fresh` → xóa `.vbsec-tmp/` + TodoWrite trước khi bắt đầu.
+Nếu user muốn re-scan từ đầu: dùng arg `/vbs-scan-security ... --fresh` → xóa `.vbsec-tmp/` trước khi bắt đầu.
 
 ## Performance target
 
@@ -208,10 +210,10 @@ Main agent context: ~30-60K tokens (orchestration + aggregate). Sub-agent contex
 
 | Scenario                                                       | Handling                                                                                                                      |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Chunk có 1 file rất lớn (>5000 dòng)                           | Sub-agent đọc bằng Grep trước → Read targeted sections. OK.                                                                   |
+| Chunk có 1 file rất lớn (>5000 dòng)                           | Sub-agent tìm bằng `run_command` (`rg`) trước → dùng `read_file` (`StartLine`/`EndLine`) đọc targeted sections. OK.             |
 | 2 chunks cùng tìm thấy lỗi trong file giống nhau (file ở biên) | Dedup ở Step L6                                                                                                               |
 | Sub-agent output JSON thay vì markdown                         | Re-spawn với prompt nhấn mạnh format                                                                                          |
 | Generated code chiếm cả 1 chunk                                | Sub-agent flag tự "this chunk is mostly generated, low priority". Main agent giảm severity các finding trong chunk này 1 cấp. |
 | Repo 500+ file → 15 chunk, mỗi chunk 30+ file                  | Vẫn OK, sub-agent đủ context. Time ~10-15 phút.                                                                               |
-| User Ctrl+C giữa chừng                                         | TodoWrite + `.vbsec-tmp/` giữ lại. Re-run → resume từ chunk dở dang.                                                          |
+| User Ctrl+C giữa chừng                                         | `.vbsec-tmp/` (`findings-*.md` + `progress.json`) giữ lại. Re-run → resume từ chunk dở dang.                                  |
 | Không có git (repo chưa init)                                  | Lỗi sớm ở SKILL.md Step 0 — không vào đây.                                                                                    |

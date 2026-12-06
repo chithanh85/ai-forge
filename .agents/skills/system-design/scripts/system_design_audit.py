@@ -3,7 +3,7 @@
 System Design Audit Script
 Scans the project for common system design anti-patterns and missing best practices.
 
-Usage: python .agent/skills/system-design/scripts/system_design_audit.py .
+Usage: python .agents/skills/system-design/scripts/system_design_audit.py .
 
 Checks:
   1. Single points of failure (no health check endpoints)
@@ -217,13 +217,13 @@ class SystemDesignAudit:
 
     def check_architecture_doc(self):
         """Check for architecture documentation."""
-        arch_files = ['ARCHITECTURE.md', 'CODEBASE_INDEX.md', 'docs/architecture.md']
+        arch_files = ['docs/ARCHITECTURE.md', 'ARCHITECTURE.md', 'CODEBASE_INDEX.md']
         found = any((self.root / f).exists() for f in arch_files)
 
         if found:
             self.passes.append("✅ Architecture documentation exists")
         else:
-            self.errors.append("❌ No ARCHITECTURE.md or CODEBASE_INDEX.md — document your system design")
+            self.errors.append("❌ No docs/ARCHITECTURE.md, ARCHITECTURE.md, or CODEBASE_INDEX.md — document your system design")
 
     def check_single_db(self):
         """Check if docker-compose has DB redundancy indicators."""

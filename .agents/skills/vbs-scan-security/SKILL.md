@@ -1,7 +1,6 @@
 ---
 name: vbs-scan-security
 description: Use when scanning code for security vulnerabilities. Use when user says "scan security", "kiểm tra bảo mật", "security audit", "review security", or invokes `/vbs-scan-security`. Auto-delegates to sub-agents for large scans (>20 main-language files OR >30 total OR >14 days). Outputs bilingual reports (vi/en).
-userInvocable: true
 ---
 
 # vbsec — Security Scanner cho Vibe Coders
@@ -48,8 +47,8 @@ Ví dụ:
 ### Nguyên tắc
 
 1. **Lý luận, không pattern-match thuần** — Hiểu intent bảo mật đằng sau mỗi check, không chỉ tìm chuỗi
-2. **Dùng tool phù hợp** — `Grep`, `Read`, `Glob` thay vì bash grep/find
-3. **Đọc context đầy đủ** — Khi gặp pattern, READ hàm xung quanh để hiểu đây có thực sự là lỗ hổng không
+2. **Dùng tool phù hợp** — `read_file` và `run_command` (`rg` / `git ls-files`) thay vì `find`/grep thủ công kém hiệu quả
+3. **Đọc context đầy đủ** — Khi gặp pattern, dùng `read_file` xem hàm xung quanh để hiểu đây có thực sự là lỗ hổng không
 4. **Phân loại trust level** — Một query có format chuỗi chỉ nguy hiểm nếu data ghép vào là **L1 (untrusted)**
 
 ### Phân loại nguồn dữ liệu (L1–L4)
@@ -108,7 +107,7 @@ Tham khảo chi tiết: [`references/data-flow-classification.md`](references/da
 
 ## Step 0: Parse Arguments
 
-Dùng Bash tool ĐÚNG MỘT LẦN cho step này (gather files là việc của git, không phải reasoning).
+Dùng `run_command` ĐÚNG MỘT LẦN cho step này (gather files là việc của git, không phải reasoning).
 
 ```bash
 ARGS="${ARGUMENTS:-}"
@@ -177,8 +176,8 @@ echo "Report file: $REPORT_FILE"
 
 Đọc file i18n tương ứng với `$LANG`:
 
-- `lang=vi` → Read [`references/i18n/vi.md`](references/i18n/vi.md)
-- `lang=en` → Read [`references/i18n/en.md`](references/i18n/en.md)
+- `lang=vi` → `read_file` [`references/i18n/vi.md`](references/i18n/vi.md)
+- `lang=en` → `read_file` [`references/i18n/en.md`](references/i18n/en.md)
 
 File i18n chứa bảng key→text cho toàn bộ user-facing strings (section headers, severity labels, verdict, fix recommendations templates). Mọi text trong report final phải lấy từ i18n, KHÔNG hardcode.
 
@@ -212,11 +211,11 @@ File i18n chứa bảng key→text cho toàn bộ user-facing strings (section h
 
 BẤT KỲ điều kiện nào sang LARGE → dùng LARGE mode.
 
-- **SMALL mode:** Read [`workflows/small-review.md`](workflows/small-review.md) và follow workflow đó (inline, không sub-agent)
-- **LARGE mode:** Read [`workflows/large-review.md`](workflows/large-review.md), trở thành **orchestrator only**:
-  1. TodoWrite cho từng chunk (resume được nếu interrupt)
+- **SMALL mode:** Dùng `read_file` đọc [`workflows/small-review.md`](workflows/small-review.md) và follow workflow đó (inline, không sub-agent)
+- **LARGE mode:** Dùng `read_file` đọc [`workflows/large-review.md`](workflows/large-review.md), trở thành **orchestrator only**:
+  1. Theo dõi tiến độ từng chunk qua `update_steps` và `.vbsec-tmp/progress.json` (resume được nếu interrupt)
   2. Chunk files theo top-level folder (xem [`references/chunking-strategy.md`](references/chunking-strategy.md))
-  3. Spawn sub-agents (general-purpose) cho mỗi chunk với prompt từ [`references/sub-agent-prompts.md`](references/sub-agent-prompts.md)
+  3. Chạy `run_workflow` với [`.agents/skills/audit/workflows/security_fanout.py`](../audit/workflows/security_fanout.py) hoặc spawn sub-agents qua `invoke_subagent` (`Workspace="inherit"`) cho mỗi chunk với prompt từ [`references/sub-agent-prompts.md`](references/sub-agent-prompts.md)
   4. Sub-agents ghi findings ra `.vbsec-tmp/findings-<chunk>.md` (luôn dùng EN canonical + rule ID)
   5. Main agent aggregate → translate sang `$LANG` → final report
   6. Cleanup `.vbsec-tmp/` sau khi done
@@ -227,8 +226,8 @@ BẤT KỲ điều kiện nào sang LARGE → dùng LARGE mode.
 
 Cho mỗi rule trong `rules/generic/` (01-21):
 
-1. Read rule file → hiểu intent, severity, search patterns gợi ý
-2. Apply lên files trong scope (dùng Grep/Read tool)
+1. Dùng `read_file` đọc rule file → hiểu intent, severity, search patterns gợi ý
+2. Apply lên files trong scope (dùng `run_command` với `rg` và `read_file`)
 3. Với mỗi match: trace data flow (L1-L4), phân loại có phải vulnerability thật không
 4. Nếu có rule cùng tên (cùng `id`) trong `rules/languages/<detected-lang>/`, **rule chuyên sâu thắng generic** (đè hoàn toàn pattern + reasoning steps cho lang đó).
 
@@ -304,7 +303,7 @@ echo "📄 {msg_report_saved}: $REPORT_FILE"
 [ "$GITIGNORE_WARNING" = "missing" ] && echo "⚠️ {msg_gitignore_warning_title}: {msg_gitignore_warning_text}"
 ```
 
-LLM agent thực thi bằng Write tool (NOT bash heredoc) để ghi file, sau đó in 1-2 dòng note ra stdout. Nội dung file PHẢI IDENTICAL với output trên stdout.
+LLM agent thực thi bằng `write_file` (NOT shell heredoc) để ghi file, sau đó in 1-2 dòng note ra stdout. Nội dung file PHẢI IDENTICAL với output trên stdout.
 
 Mọi section header, severity label, verdict text lấy từ i18n file đã load ở Step 1.
 

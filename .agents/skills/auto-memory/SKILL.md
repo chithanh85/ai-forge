@@ -1,10 +1,6 @@
 ---
 name: auto-memory
 description: "Auto-activates at workflow boundaries. Saves lessons, decisions, and incidents to Second Brain. Recalls relevant context at session start."
-allowed-tools: Read, Write, Edit
-version: 1.0
-priority: CRITICAL
-auto-trigger: true
 ---
 
 # Auto Memory — Never Forget, Never Repeat Mistakes
@@ -69,35 +65,32 @@ How to query:
 
 ## Implementation: MCP Integration
 
-The Second Brain is accessed via MCP tools. Configure in your AI environment:
+The Second Brain is accessed via Antigravity MCP tools using **Streamable HTTP** (`serverUrl` or `url` in `.agents/mcp_config.json` or `~/.gemini/config/mcp_config.json`):
 
-### Option 1: Cloudflare Worker (Recommended, Free)
+### Option 1: Remote Second Brain (Streamable HTTP)
 
 ```json
 {
   "mcpServers": {
     "second-brain": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@anthropic/mcp-remote",
-        "https://YOUR-WORKER.workers.dev/sse"
-      ],
-      "env": {
-        "AUTH_TOKEN": "${SECOND_BRAIN_TOKEN}"
+      "serverUrl": "https://YOUR-WORKER.workers.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${SECOND_BRAIN_TOKEN}"
       }
     }
   }
 }
 ```
 
-MCP Tools available:
+MCP Tools available (`second-brain` server):
 
-- `mcp_second-brain_remember` — store knowledge
-- `mcp_second-brain_recall` — semantic search
-- `mcp_second-brain_append` — update existing entry
-- `mcp_second-brain_list_recent` — recent entries
-- `mcp_second-brain_forget` — delete outdated
+- `remember` — store knowledge
+- `recall` — semantic search
+- `append` — update existing entry
+- `link` — connect related entries in the knowledge graph
+- `connections` — inspect linked entries for a memory node
+- `list_recent` — recent entries
+- `forget` — delete outdated entries
 
 ### Option 2: Local Fallback (No Cloudflare)
 

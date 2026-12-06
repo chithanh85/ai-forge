@@ -173,19 +173,76 @@ def stats():
 
 
 def _update_index(filename, topic, entry_type, tags):
-    """Add entry to wiki index."""
+    """Add entry to docs/wiki-index.md with links valid for wiki_lint.py --strict."""
     INDEX_FILE.parent.mkdir(parents=True, exist_ok=True)
 
-    index_entry = f"- [{topic}](lessons/{filename}) — {entry_type} — {', '.join(f'#{t}' for t in tags)}\n"
+    link_target = f"wiki/lessons/{filename}"
+    tag_suffix = f" — {', '.join(f'#{t}' for t in tags)}" if tags else ""
+    index_entry = f"- [{topic}]({link_target}) — {entry_type}{tag_suffix}"
 
-    if INDEX_FILE.exists():
-        content = INDEX_FILE.read_text(encoding='utf-8')
-        if "## Lessons" not in content:
-            content += "\n\n## Lessons\n\n"
-        content = content.replace("## Lessons\n", f"## Lessons\n{index_entry}", 1)
-        INDEX_FILE.write_text(content, encoding='utf-8')
+    if not INDEX_FILE.exists():
+        INDEX_FILE.write_text(
+            f"# AWF Knowledge Index\n\n## Lessons\n\n{index_entry}\n",
+            encoding="utf-8",
+        )
+        return
+
+    lines = INDEX_FILE.read_text(encoding="utf-8").splitlines()
+
+    # Replace existing entry for the same lesson file instead of duplicating.
+    for idx, line in enumerate(lines):
+        if f"({link_target})" in line:
+            lines[idx] = index_entry
+            INDEX_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            return
+
+    heading_idx = next(
+        (
+            i
+            for i, line in enumerate(lines)
+            if re.match(r"^##\s+(?:Recent\s+)?Lessons\s*$", line.strip(), re.I)
+        ),
+        None,
+    )
+
+    if heading_idx is not None:
+        insert_at = heading_idx + 1
+        while insert_at < len(lines) and not lines[insert_at].startswith("## "):
+            if lines[insert_at].lstrip().startswith("- "):
+                break
+            insert_at += 1
+        # Keep one blank line between the heading/intro and the list.
+        if insert_at == heading_idx + 1 or (
+            insert_at < len(lines) and lines[insert_at].startswith("## ")
+        ):
+            lines.insert(heading_idx + 1, "")
+            insert_at = heading_idx + 2
+        elif insert_at == len(lines) and lines[insert_at - 1].strip() != "":
+            lines.append("")
+            insert_at = len(lines)
+        lines.insert(insert_at, index_entry)
+        if insert_at + 1 < len(lines) and lines[insert_at + 1].startswith("## "):
+            lines.insert(insert_at + 1, "")
     else:
-        INDEX_FILE.write_text(f"# Wiki Index\n\n## Lessons\n{index_entry}", encoding='utf-8')
+        anchor_idx = next(
+            (
+                i
+                for i, line in enumerate(lines)
+                if line.strip() in {"## Historical lessons", "## Maintenance"}
+            ),
+            None,
+        )
+        section = ["## Lessons", "", index_entry, ""]
+        if anchor_idx is not None:
+            if anchor_idx > 0 and lines[anchor_idx - 1].strip() != "":
+                section.insert(0, "")
+            lines[anchor_idx:anchor_idx] = section
+        else:
+            if lines and lines[-1].strip() != "":
+                lines.append("")
+            lines.extend(["## Lessons", "", index_entry])
+
+    INDEX_FILE.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 
 def main():

@@ -197,7 +197,7 @@ Expert Rust developer mastering Rust 1.75+ features, advanced type system usage,
 
 Before applying this skill, load project context:
 
-1. Read `ARCHITECTURE.md` or `CODEBASE_INDEX.md` — understand current system
+1. Read `docs/ARCHITECTURE.md` and `.awf/manifest.json` — understand current system
 2. Check related existing code — `grep` for patterns this skill covers
 3. Read `.planning/STATE.md` — understand current project phase
 4. `recall()` from Second Brain — past lessons in this domain

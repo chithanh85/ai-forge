@@ -11,7 +11,7 @@ description: Traverse and query the conceptual Obsidian Knowledge Graph of the p
 
 Before applying this skill, load project context:
 
-1. Read `ARCHITECTURE.md` or `CODEBASE_INDEX.md` — understand current system
+1. Read `docs/ARCHITECTURE.md` and `.awf/manifest.json` — understand current system
 2. Check related existing code — `grep` for patterns this skill covers
 3. Read `.planning/STATE.md` — understand current project phase
 4. `recall()` from Second Brain — past lessons in this domain
@@ -58,5 +58,4 @@ You have access to a dedicated Python CLI tool: `.agents/scripts/obsidian_graph.
 3. **Follow the Graph**: If a user asks you to implement a task based on a plan, first run `info` on related wiki concepts and read linked docs.
 4. **Rule Hygiene**: If you modify `GEMINI.md` or `.agents/rules/*.md`, check affected wiki docs and workflows.
 5. **Maintain Wiki Hygiene**: If you add or materially change `docs/wiki/*`, update `docs/wiki-index.md` and run `node scripts/awf/exec.mjs lint` / `npm run wiki:lint`.
-6. **Ignore Noise Intentionally**: The CLI respects `.obsidian-graph-ignore` at repo root. Add vendored or archival trees there to keep conceptual scans focused and token-cheap.
-7. **No Assumptions**: The Obsidian graph represents the explicit rules set by the human developer. Treat its contents as high-priority constraints.
+6. **No Assumptions**: The Obsidian graph represents the explicit rules set by the human developer. Treat its contents as high-priority constraints.

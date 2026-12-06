@@ -95,7 +95,7 @@ def detect_primary_language(files):
     }
 ```
 
-LLM agent dùng Grep/Glob để count files (không cần chạy Python literal). Output dùng để fill `header_primary_lang` trong report.
+LLM agent dùng `run_command` (`rg --files` / `git ls-files`) để count files (không cần chạy Python literal). Output dùng để fill `header_primary_lang` trong report.
 
 ## Edge cases
 

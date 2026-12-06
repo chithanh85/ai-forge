@@ -110,7 +110,7 @@ def chunk_files(files, max_files_per_chunk=30, target_chunks_max=15):
     return final
 ```
 
-LLM agent dùng Glob + lý luận để chia, không cần chạy Python literal.
+LLM agent dùng `run_command` (`git ls-files` / `rg --files`) + lý luận để chia, không cần chạy Python literal.
 
 ## Output format cho main orchestrator
 
@@ -125,7 +125,7 @@ Sau khi chunk, main agent có list dạng:
 ]
 ```
 
-Mỗi chunk được TodoWrite tạo 1 task. Sub-agent nhận chunk + prompt template (xem [`sub-agent-prompts.md`](sub-agent-prompts.md)).
+Mỗi chunk được track qua `update_steps` và `.vbsec-tmp/progress.json`. Sub-agent nhận chunk + prompt template (xem [`sub-agent-prompts.md`](sub-agent-prompts.md)).
 
 ## Edge cases
 

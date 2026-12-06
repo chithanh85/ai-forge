@@ -1,7 +1,7 @@
 # Security Patterns — Project Implementation Guide
 
 > **Security is not a feature. It's a property of every feature.**
-> Cross-reference: `@[skills/vulnerability-scanner]`, `@[skills/red-team-tactics]`
+> Cross-reference: `@[skills/audit]`, `@[skills/red-team-tactics]`
 
 ## 🔴 Before Implementing Auth in Your Project
 
@@ -87,7 +87,7 @@ For service-to-service (internal):
 
 ```bash
 # Check for secrets in code
-python .agent/skills/vulnerability-scanner/scripts/security_scan.py .
+python .agents/skills/audit/scripts/security_scan.py .
 
 # Check dependencies
 npm audit --production

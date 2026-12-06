@@ -1,9 +1,6 @@
 ---
 name: database-design
 description: "Use when creating/modifying database schemas, migrations, indexes, or making ORM decisions. Scans actual schema files before advising."
-allowed-tools: Read, Write, Edit, Glob, Grep, RunCommand
-version: 2.0
-priority: HIGH
 ---
 
 # Database Design — Schema Guardian
