@@ -19,7 +19,7 @@ flowchart TD
     Engine -->|reconcile opt-in MCP| McpCfg[".agents/mcp_config.json"]
     Engine -->|validate 12 checks| Doctor["AWF Doctor (0-100)"]
 
-    Discovery["Google Antigravity Discovery (.agents/)"] --> Rules["3 Rules (.agents/rules/*.md)"]
+    Discovery["Google Antigravity Discovery (.agents/)"] --> Rules["4 Rules (.agents/rules/*.md)"]
     Discovery --> Skills["40 Agent Skills (.agents/skills/*/SKILL.md)"]
     Discovery --> Agents["17 Custom Subagents (.agents/agents/*.md)"]
     Discovery --> Hooks["Lifecycle Hooks (.agents/hooks.json -> .agents/scripts/hooks/*.mjs)"]
@@ -73,7 +73,7 @@ For full architectural contracts across all six layers, read [docs/ARCHITECTURE.
 ├── .agents/
 │   ├── agents/                         17 Custom Subagents (.md + YAML frontmatter)
 │   ├── skills/                         40 Agent Skills (<name>/SKILL.md, references/, scripts/, workflows/)
-│   ├── rules/                          3 Modular Rules (always_on / model_decision)
+│   ├── rules/                          4 Modular Rules (always_on / model_decision)
 │   ├── hooks.json                      Lifecycle hooks (SessionStart enabled; PreToolUse & Stop opt-in)
 │   ├── mcp_config.json                 Project MCP config (pinned versions; empty by default)
 │   ├── skills.json / rules.json / agents.json / plugins.json
@@ -152,6 +152,7 @@ See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) for post-bootstrap custom
 | `node scripts/awf/doctor.mjs --root .`                                               | Run 12 configuration & health checks, scoring `0–100` (exits 1 on any `FAIL`)                            |
 | `node scripts/awf/configure.mjs --root . --integration K=V`                          | Toggle `second_brain`, `gitnexus`, `codebase_memory` and sync `.agents/mcp_config.json`                  |
 | `node scripts/awf/exec.mjs <install\|lint\|typecheck\|test\|build\|format> --root .` | Execute logical quality commands resolved from `.awf/manifest.json`                                      |
+| `pwsh -File scripts/awf/install-global.ps1`                                          | Optional: install public-safe shared rules/skills to `~/.gemini/config/` & junction `~/.agents/skills/`  |
 
 ### Source repository verification commands
 

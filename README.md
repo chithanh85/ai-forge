@@ -4,7 +4,7 @@
 
 **AWF Enterprise Template v5.0** (`awf-enterprise-template`, `package.json` `5.0.0`) là bộ khung quy trình kỹ thuật chuẩn hóa, xây dựng thuần bản địa (**Antigravity-Native**) cho toàn bộ hệ sinh thái **Google Antigravity**: `Antigravity App`, `Antigravity CLI (agy)`, `Antigravity IDE & Extensions`, và `Antigravity Python SDK (google-antigravity)`.
 
-Repository cung cấp một canonical policy duy nhất ([.awf/policy/core.md](.awf/policy/core.md)), manifest cục bộ theo dự án ([.awf/manifest.json](.awf/manifest.json)), toàn bộ hệ thống tùy biến `.agents/` (40 Agent Skills, 17 Custom Subagents, 3 Rules có YAML trigger, Lifecycle Hooks, MCP Config, Discovery Manifests), pipeline AI CI/CD trên GitHub Actions, và các cổng kiểm chứng có bằng chứng thực thi.
+Repository cung cấp một canonical policy duy nhất ([.awf/policy/core.md](.awf/policy/core.md)), manifest cục bộ theo dự án ([.awf/manifest.json](.awf/manifest.json)), toàn bộ hệ thống tùy biến `.agents/` (40 Agent Skills, 17 Custom Subagents, 4 Rules có YAML trigger, Lifecycle Hooks, MCP Config, Discovery Manifests), pipeline AI CI/CD trên GitHub Actions, và các cổng kiểm chứng có bằng chứng thực thi.
 
 > **Ranh giới thiết kế trung thực:** AWF **không phải** model router, không hứa hẹn giao phần mềm tự hành không cần con người giám sát, và không bao giờ tắt cơ chế sandbox, permission grants hoặc approval policy của Google Antigravity.
 
@@ -19,7 +19,7 @@ flowchart TD
     Engine -->|reconcile opt-in MCP| McpCfg[".agents/mcp_config.json"]
     Engine -->|xac thuc 12 cong| Doctor["AWF Doctor (0-100)"]
 
-    Discovery["Google Antigravity Discovery (.agents/)"] --> Rules["3 Rules (.agents/rules/*.md)"]
+    Discovery["Google Antigravity Discovery (.agents/)"] --> Rules["4 Rules (.agents/rules/*.md)"]
     Discovery --> Skills["40 Agent Skills (.agents/skills/*/SKILL.md)"]
     Discovery --> Agents["17 Custom Subagents (.agents/agents/*.md)"]
     Discovery --> Hooks["Lifecycle Hooks (.agents/hooks.json -> .agents/scripts/hooks/*.mjs)"]
@@ -73,7 +73,7 @@ Chi tiết kiến trúc từng tầng xem tại [docs/ARCHITECTURE.md](docs/ARCH
 ├── .agents/
 │   ├── agents/                         17 Custom Subagents (.md + YAML frontmatter)
 │   ├── skills/                         40 Agent Skills (<name>/SKILL.md, references/, scripts/, workflows/)
-│   ├── rules/                          3 Modular Rules (always_on / model_decision)
+│   ├── rules/                          4 Modular Rules (always_on / model_decision)
 │   ├── hooks.json                      Lifecycle hooks (SessionStart enabled; PreToolUse & Stop opt-in)
 │   ├── mcp_config.json                 Cấu hình MCP dự án (pinned version; mặc định rỗng)
 │   ├── skills.json / rules.json / agents.json / plugins.json
@@ -145,13 +145,14 @@ Chi tiết từng bước cấu hình sau bootstrap xem tại [docs/GETTING_STAR
 
 ### AWF Engine (`scripts/awf/*.mjs`)
 
-| Lệnh                                                                                 | Chức năng                                                                                                  |
-| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `node scripts/awf/init.mjs --project-name <name> --root .`                           | Phát hiện package manager, hydrate `package.json` / `.planning/*`, sinh `.awf/manifest.json` & `GEMINI.md` |
-| `node scripts/awf/sync.mjs --root .`                                                 | Đồng bộ vùng `awf:managed` trong `GEMINI.md` từ `.awf/manifest.json` (giữ note ngoài markers)              |
-| `node scripts/awf/doctor.mjs --root .`                                               | Chạy 12 cổng kiểm tra cấu hình, trả điểm `0–100` (exit 1 nếu có `FAIL`)                                    |
-| `node scripts/awf/configure.mjs --root . --integration K=V`                          | Bật/tắt `second_brain`, `gitnexus`, `codebase_memory` và đồng bộ `mcp_config.json`                         |
-| `node scripts/awf/exec.mjs <install\|lint\|typecheck\|test\|build\|format> --root .` | Chạy lệnh chất lượng phân giải từ `.awf/manifest.json`                                                     |
+| Lệnh                                                                                 | Chức năng                                                                                                   |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `node scripts/awf/init.mjs --project-name <name> --root .`                           | Phát hiện package manager, hydrate `package.json` / `.planning/*`, sinh `.awf/manifest.json` & `GEMINI.md`  |
+| `node scripts/awf/sync.mjs --root .`                                                 | Đồng bộ vùng `awf:managed` trong `GEMINI.md` từ `.awf/manifest.json` (giữ note ngoài markers)               |
+| `node scripts/awf/doctor.mjs --root .`                                               | Chạy 12 cổng kiểm tra cấu hình, trả điểm `0–100` (exit 1 nếu có `FAIL`)                                     |
+| `node scripts/awf/configure.mjs --root . --integration K=V`                          | Bật/tắt `second_brain`, `gitnexus`, `codebase_memory` và đồng bộ `mcp_config.json`                          |
+| `node scripts/awf/exec.mjs <install\|lint\|typecheck\|test\|build\|format> --root .` | Chạy lệnh chất lượng phân giải từ `.awf/manifest.json`                                                      |
+| `pwsh -File scripts/awf/install-global.ps1`                                          | Tuỳ chọn: cài bộ rule/skill dùng chung (public-safe) lên `~/.gemini/config/` & junction `~/.agents/skills/` |
 
 ### npm scripts trong source repository
 
