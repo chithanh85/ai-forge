@@ -78,7 +78,17 @@ Bootstrap accepts `-EnableCodebaseMemory` / `--enable-codebase-memory` to record
 
 ---
 
-## 8. Google Antigravity Platform Surfaces
+## 8. Local MCP Accelerator (`agy-fast`, Optional Machine Plugin)
+
+Purpose: reduce multi-file LLM round-trips and cloud safety-review latency via batched local search (`batch_search`), symbol outlines (`quick_outline` / `read_slices`), atomic multi-file edits (`apply_edits`), concurrent checks (`run_checks`), and a compact `SessionStart` snapshot (`INK-Q/agy-fast`).
+
+- **Recommended scope (global/personal):** Install a pinned release tag (e.g., `v0.3.4`, verifying `SHA256SUMS.txt` and `dist/` reproducibility) under `~/.gemini/config/plugins/agy-fast` rather than committing runtime binaries into `.agents/mcp_config.json` or `.agents/plugins.json`, keeping the shared template clean.
+- **Safety & cache alignment:** Keep update checks in `notify` (or `off`) mode, keep single/small reads on native allowlisted `read_file`, and pair with Tiered Visual QA (`< 150k` context for `1–2` direct image inspections; delegate `>= 150k` or bulk `>= 3` image audits to a read-only subagent returning text findings).
+- **Fallback:** When `agy-fast` is absent, all AWF workflows run identically using Antigravity's native `read_file`, `edit_file`, `write_file`, and `run_command`.
+
+---
+
+## 9. Google Antigravity Platform Surfaces
 
 | Surface                     | Key Capabilities Used by AWF v5.0                                                                                           |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |

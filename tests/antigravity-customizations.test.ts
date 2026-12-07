@@ -293,4 +293,27 @@ describe("Antigravity v5.0 customizations", () => {
     expect(badCheck.stdout).toContain("FAIL hooks:");
     expect(badCheck.stdout).toContain("FAIL mcp-config:");
   });
+
+  test("optional agy-fast accelerator capability is documented while template mcp_config.json and plugins.json stay clean", () => {
+    const corePolicy = readFileSync(resolve(".awf/policy/core.md"), "utf8");
+    expect(corePolicy).toContain("agy-fast");
+
+    const integrationsDoc = readFileSync(
+      resolve("docs/INTEGRATIONS.md"),
+      "utf8",
+    );
+    expect(integrationsDoc).toContain("agy-fast");
+    expect(integrationsDoc).toMatch(/INK-Q\/agy-fast/);
+    expect(integrationsDoc).toMatch(/v\d+\.\d+\.\d+/);
+
+    const mcpConfig = JSON.parse(
+      readFileSync(resolve(".agents/mcp_config.json"), "utf8"),
+    ) as { mcpServers?: Record<string, unknown> };
+    expect(Object.keys(mcpConfig.mcpServers ?? {})).toHaveLength(0);
+
+    const pluginsConfig = JSON.parse(
+      readFileSync(resolve(".agents/plugins.json"), "utf8"),
+    ) as { entries?: unknown[] };
+    expect(pluginsConfig.entries ?? []).toHaveLength(0);
+  });
 });
